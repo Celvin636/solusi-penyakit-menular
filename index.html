@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prediksi Penyebaran Penyakit Menular dengan Algoritma Genetika</title>
+<meta name="claude:search" content="Aplikasi belajar algoritma genetika untuk memprediksi penyebaran penyakit menular seperti COVID-19, flu, cacar air, campak, DBD, malaria, TBC, HIV, gonore, dan sifilis. Dijalankan per generasi dengan tabel populasi awal, seleksi, crossover, mutasi, dan populasi baru, lalu hasilnya dipakai untuk prakiraan kasus.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--tx:#12202e;--mu:#5b6b7b;--bd:#d5dde6;--ac:#1f5fbf;--fc:#d4361f;--ok:#0f7b5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a101d;--card:#111a2c;--tx:#e6edf4;--mu:#9fb0c8;--bd:#22304a;--ac:#6aa5ff;--fc:#ff7a62;--ok:#4fd1a5}}
+:root[data-theme="dark"]{--bg:#0a101d;--card:#111a2c;--tx:#e6edf4;--mu:#9fb0c8;--bd:#22304a;--ac:#6aa5ff;--fc:#ff7a62;--ok:#4fd1a5}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 clamp(1.5rem,4vw,2.1rem)/1.2 Georgia,"Times New Roman",serif;margin:8px 0 6px;text-wrap:balance}
+h2{font:600 1.05rem/1.3 Georgia,serif;margin:0 0 10px;text-wrap:balance}
+p,li,label,span{text-wrap:pretty}
+p.lead{color:var(--mu);margin:0 0 18px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.card[hidden]{display:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.grid>div{display:flex;flex-direction:column;justify-content:flex-end}
+label{display:block;font-size:.85rem;color:var(--mu);margin-bottom:3px;line-height:1.35}
+input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:76px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:600 .95rem inherit;font-family:inherit;border-radius:6px;border:1px solid var(--ac);padding:9px 16px;cursor:pointer;background:var(--ac);color:#fff}
+button.sec{background:transparent;color:var(--ac)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button:not(.sec):not(.chip):not(.rb):not(.gh):not(.nv):not(.mod):not(.swb){color:#0e151d}}
+canvas{width:100%;height:260px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--mu);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}
+.res{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:16px}
+.res div{border-left:3px solid var(--ac);padding-left:10px}
+.res b{display:block;font:600 1.3rem Georgia,serif}
+.res span{font-size:.82rem;color:var(--mu)}
+#gn{color:var(--mu);font-size:.9rem;margin-top:10px}
+ol,ul{padding-left:20px;margin:0}li{margin-bottom:5px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;margin:6px 0 12px;min-width:260px}
+th,td{border-bottom:1px solid var(--bd);padding:4px 14px 4px 0;text-align:left}
+th{color:var(--mu);font-weight:600}
+#board p{margin:12px 0 4px}
+details{margin:10px 0;border-top:1px solid var(--bd);padding-top:8px}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:6px 0}details p{margin:6px 0}
+a{color:var(--ac)}
+.ref{margin:8px 0 10px}.ref small{display:block;color:var(--mu);font-size:.85rem;margin-top:2px}
+.hl td{background:rgba(250,204,21,.28)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:30}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
+.bar{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px}
+.brand{font:700 1rem Georgia,serif;white-space:nowrap}
+#nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#nav button{background:transparent;color:var(--mu);border:1px solid transparent;padding:6px 12px;font-weight:600;font-size:.88rem;white-space:nowrap}
+#nav button.on{color:var(--ac);border-color:var(--ac)}
+.page{display:none}.page.on{display:block}
+h2.pt{font:700 1.5rem/1.2 Georgia,serif;margin:6px 0 14px}
+.hero{text-align:center;padding:36px 8px 24px}
+.hero h1{font-size:clamp(1.9rem,6vw,3rem);margin:12px 0 4px}
+.hero .sub{font:600 clamp(1.1rem,3vw,1.5rem) Georgia,serif;color:var(--ac);margin:0 0 14px}
+.chips{color:var(--mu);margin:0 0 24px}
+.hero svg{width:min(420px,90%);height:auto;margin:0 auto;display:block}
+.hero .row{justify-content:center}
+button.big{padding:12px 28px;font-size:1.05rem}
+.btn{display:inline-block;font:600 .95rem inherit;font-family:inherit;border-radius:6px;border:1px solid var(--ac);padding:9px 16px;cursor:pointer;color:var(--ac)}
+.muted{color:var(--mu);font-size:.9rem;margin:6px 0 0}
+.empty{background:var(--card);border:1px dashed var(--bd);border-radius:10px;padding:28px 16px;text-align:center;color:var(--mu)}
+.empty button{margin-top:10px}
+details.card summary{font:600 1rem Georgia,serif}
+details.card[open] summary{margin-bottom:10px}
+.fitwrap{max-height:340px;overflow:auto}
+.nav2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav2 select{width:auto;min-width:180px}
+code{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;font-size:.88rem}
+
+:root{padding-top:0;padding-bottom:0}
+body::before{display:none}
+h2.pt{display:none}#p-penyakit h2.pt{display:block}
+.scr{display:none}.scr.on{display:block}
+#s-title{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;background:#8fb8ea}
+#s-title svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.cl1{animation:drift 16s ease-in-out infinite alternate}.cl2{animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+.ttl{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:0;right:0;text-align:center;color:#fff;font:700 clamp(1rem,3.4vw,1.6rem)/1.3 Georgia,serif;text-shadow:0 2px 10px rgba(30,50,120,.75);padding:0 16px}
+.band{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);background:rgba(70,60,55,.62);color:#fff;text-align:center;padding:10px 12px;font:700 clamp(.95rem,2.6vw,1.3rem) Georgia,serif;letter-spacing:.08em;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+#s-menu{background:linear-gradient(#efe8d6,#dfe3cb);min-height:100vh}
+.side{position:fixed;left:0;top:0;bottom:0;width:60px;background:#2f3a54;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 14px;z-index:10}
+.mmain{margin-left:60px;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.wrap{max-width:560px;margin:0 auto}
+.rb{width:40px;height:40px;border-radius:50%;background:#e9e1c9;color:#2f3a54;border:2px solid #c9b982;font-size:1.3rem;padding:0;display:grid;place-items:center;cursor:pointer}
+.banner{display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 18px;background:linear-gradient(135deg,#34447f,#6a5aa8 60%,#3f69b0);color:#fff}
+.banner h1{font:700 clamp(1.05rem,3.6vw,1.6rem)/1.25 Georgia,serif;margin:0;text-shadow:0 2px 8px rgba(20,20,60,.5);text-align:left}
+.logo{width:92px;height:92px;flex:none}
+.logo .s1,.logo .s2{stroke-dasharray:100;animation:draw 5s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:100}35%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+.logo .rung{animation:rg 5s ease-in-out infinite}
+@keyframes rg{0%,25%{opacity:0}40%,85%{opacity:1}100%{opacity:0}}
+.logo .orbit{transform-origin:60px 60px;animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo .pulse{transform-origin:60px 60px;animation:pl 5s ease-in-out infinite}
+@keyframes pl{0%,100%{transform:scale(.9);opacity:.3}50%{transform:scale(1.04);opacity:1}}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+.tile{aspect-ratio:1/1.05;background:#4c566e;border:2px solid #3b4358;border-radius:4px;color:#ece6d6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;font:600 clamp(.6rem,2.3vw,.9rem)/1.15 Georgia,serif;text-align:center;cursor:pointer;transition:transform .12s,background .12s}
+.tile:hover{background:#5a6580;transform:translateY(-2px)}
+.tile svg{width:clamp(26px,7vw,40px);height:auto;stroke:#ece6d6;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile.soon{opacity:.5}
+#s-page{background:var(--bg);min-height:100vh}
+.pbar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#2f3a54;color:#f1ecde;position:sticky;top:0;z-index:20}
+.pbar b{font:700 1.05rem Georgia,serif}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);background:#2f3a54;color:#f1ecde;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+
+.px1{transform:translate(calc(var(--mx,0)*-5px),calc(var(--my,0)*-2px));transition:transform .25s ease-out}
+.px2{transform:translate(calc(var(--mx,0)*-12px),calc(var(--my,0)*-5px));transition:transform .25s ease-out}
+.px3{transform:translate(calc(var(--mx,0)*-26px),calc(var(--my,0)*-9px));transition:transform .25s ease-out}
+.px4{transform:translate(calc(var(--mx,0)*10px),calc(var(--my,0)*4px));transition:transform .25s ease-out}
+.fg1{animation:drift 18s ease-in-out infinite alternate}.fg2{animation:drift 26s ease-in-out infinite alternate-reverse}
+.gl{transform-origin:800px 470px;animation:glw 5s ease-in-out infinite}
+@keyframes glw{50%{opacity:.72;transform:scale(1.07)}}
+.seam{animation:sm 4s ease-in-out infinite}@keyframes sm{50%{opacity:.35}}
+.rays{animation:rys 8s ease-in-out infinite}@keyframes rys{50%{opacity:.3}}
+.dp{animation:fl var(--d,8s) ease-in-out infinite;animation-delay:var(--s,0s)}
+@keyframes fl{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-80px);opacity:0}}
+.band{background:linear-gradient(90deg,rgba(35,45,90,0),rgba(35,45,90,.58) 18%,rgba(35,45,90,.58) 82%,rgba(35,45,90,0));border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);text-shadow:0 1px 6px rgba(10,20,60,.6)}
+
+#s-title{background:#6f93d6}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center}
+#zoom{position:absolute;inset:0}
+.ly{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:800px 480px;will-change:transform;transform:translate(calc(var(--mx,0)*var(--px,0px)*-1),calc(var(--my,0)*var(--py,0px)*-1)) scale(var(--zs,1.06));transition:transform .3s ease-out}
+.ly>svg{width:100%;height:100%;display:block}
+.l-sky{--px:3px;--py:1px}.l-cb{--px:4px;--py:1px}.l-rays{--px:5px;--py:2px}.l-far{--px:7px;--py:2px}.l-cm{--px:9px;--py:3px}.l-mid{--px:15px;--py:5px}.l-door{--px:15px;--py:5px}.l-near{--px:32px;--py:10px}.l-fog{--px:-14px;--py:-4px}.l-dust{--px:-8px;--py:-3px}
+#s-title.go .ly{transition:transform 1.7s cubic-bezier(.5,0,.6,1)}
+#s-title.go .l-sky{--zs:2.6}#s-title.go .l-cb{--zs:3.2}#s-title.go .l-rays{--zs:3.4}#s-title.go .l-far{--zs:4.4}#s-title.go .l-cm{--zs:5}#s-title.go .l-mid{--zs:6.5}#s-title.go .l-door{--zs:9}#s-title.go .l-near{--zs:13}#s-title.go .l-fog{--zs:8}#s-title.go .l-dust{--zs:6}
+.drift{will-change:transform}
+.d1{animation:dr 70s linear infinite alternate}.d2{animation:dr 48s linear infinite alternate-reverse}.f1{animation:dr 26s ease-in-out infinite alternate}.f2{animation:dr 38s ease-in-out infinite alternate-reverse}
+@keyframes dr{from{transform:translateX(-90px)}to{transform:translateX(90px)}}
+.l-rays svg{filter:blur(9px)}
+.l-rays{animation:rys 8s ease-in-out infinite}@keyframes rys{0%,100%{opacity:.7}50%{opacity:1}}
+.dp{position:absolute;border-radius:50%;background:#fff8d8;box-shadow:0 0 6px #fff4c0;opacity:0;animation:fl var(--d,8s) ease-in-out infinite;animation-delay:var(--s,0s)}
+@keyframes fl{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-90px);opacity:0}}
+.door{position:absolute;left:680px;top:270px;width:240px;height:380px;perspective:1100px}
+.leaf{position:absolute;top:0;width:120px;height:380px;transition:transform 1.25s cubic-bezier(.5,0,.2,1),filter 1.25s}
+.leaf svg{position:absolute;inset:0;width:100%;height:100%}
+.leaf.L{left:0;border-radius:120px 0 0 0;transform-origin:0 50%;background:linear-gradient(90deg,#d6c4a6,#f6ead4 55%,#e4d1b1);box-shadow:inset -3px 0 5px rgba(120,90,40,.35),inset 0 0 0 3px #fff6e0}
+.leaf.R{left:120px;border-radius:0 120px 0 0;transform-origin:100% 50%;background:linear-gradient(270deg,#d6c4a6,#f6ead4 55%,#e4d1b1);box-shadow:inset 3px 0 5px rgba(120,90,40,.35),inset 0 0 0 3px #fff6e0}
+#s-title.open .leaf.L{transform:rotateY(100deg);filter:brightness(.7)}
+#s-title.open .leaf.R{transform:rotateY(-100deg);filter:brightness(.7)}
+.bloom{position:absolute;left:540px;top:230px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#fffbe6 0,rgba(255,240,190,.6) 35%,rgba(255,255,255,0) 70%);opacity:0;transition:opacity 1s ease-out;mix-blend-mode:screen;pointer-events:none}
+#s-title.open .bloom{opacity:1}
+#vig{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(20,32,90,0) 55%,rgba(20,32,90,.42) 100%);pointer-events:none}
+#grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#streak{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 54%,rgba(255,255,255,0) 0 3deg,rgba(255,255,255,.6) 3.3deg 3.7deg);-webkit-mask:radial-gradient(circle at 50% 54%,transparent 6%,#000 45%);mask:radial-gradient(circle at 50% 54%,transparent 6%,#000 45%);opacity:0;pointer-events:none}
+#s-title.go #streak{opacity:.8;transition:opacity .9s ease-in .5s}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .7s ease-in;pointer-events:none}
+#s-title.flash #flash{opacity:1}
+#s-title.open .band{opacity:0;transition:opacity .4s}
+#s-menu.fadein::after{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;z-index:80;animation:wout 1s ease-out forwards}
+@keyframes wout{from{opacity:1}to{opacity:0}}
+.side{width:64px;gap:12px}.mmain{margin-left:64px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
+.banner{border-radius:12px;padding:20px 18px;gap:16px;align-items:center;box-shadow:0 8px 24px rgba(40,50,100,.25);border:1px solid rgba(232,217,160,.55)}
+.banner .logo{width:84px;height:84px}
+.ttlbox{min-width:0;text-align:left}
+.eyebrow{font:500 .7rem Cinzel,Georgia,serif;letter-spacing:.34em;text-transform:uppercase;color:#e9d9a0}
+.banner h1{font:700 clamp(1.4rem,6vw,2.2rem)/1.05 Cinzel,Georgia,serif;margin:4px 0;letter-spacing:.04em;background:linear-gradient(180deg,#fffbe8,#f1d98c 55%,#c99a3b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 5px rgba(20,20,60,.55))}
+.orn{display:flex;align-items:center;gap:8px;margin:6px 0}
+.orn i{flex:1;height:1px;background:linear-gradient(90deg,rgba(233,217,160,0),#e9d9a0)}.orn i:last-child{transform:scaleX(-1)}
+.orn b{width:7px;height:7px;background:#e9d9a0;transform:rotate(45deg)}
+.sub2{font:italic 500 clamp(1.05rem,3.6vw,1.35rem) "Cormorant Garamond",Georgia,serif;color:#e4eaff;letter-spacing:.04em}
+.grid4{padding:14px 0 0;gap:12px}
+.tile{display:grid;grid-template-rows:1fr 2.4em;align-items:stretch;justify-items:center;aspect-ratio:1/1;padding:12px 6px 8px;gap:4px;justify-content:stretch}
+.tile .ti{display:grid;place-items:end center}
+.tile .tl{display:grid;place-items:start center;text-align:center;line-height:1.15;font-size:clamp(.62rem,2.4vw,.85rem)}
+.tile.soon{background:#58617a;opacity:.8;border-style:dashed}
+.pbar{gap:10px}
+.chips::-webkit-scrollbar,#nav::-webkit-scrollbar{display:none}
+.chips{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.chip{background:transparent;color:#cfd6ea;border:1px solid rgba(255,255,255,.25);padding:6px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.chip.on{background:#e9e1c9;color:#2f3a54;border-color:#c9b982}
+#s-page .page{display:block;scroll-margin-top:76px;padding-bottom:26px;margin-bottom:24px;border-bottom:1px solid var(--bd)}
+#s-page .page:last-child{border-bottom:0}
+#s-page h2.pt{display:flex;align-items:center;gap:10px;font:700 1.5rem Cinzel,Georgia,serif;letter-spacing:.04em;margin:8px 0 16px}
+#s-page h2.pt::before{content:"";width:10px;height:10px;background:var(--ac);transform:rotate(45deg);flex:none}
+
+.seg{display:inline-flex;gap:0;margin:4px 0 0}
+.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.wrap{max-width:640px}
+.mmain{display:flex;align-items:center}.wrap{width:100%}
+.grid4{grid-template-columns:repeat(3,1fr);padding:16px 0 0;gap:14px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:auto;min-height:160px;gap:8px;padding:18px 10px}
+.tile .ti{display:block}.tile svg{width:44px}
+.tile .tl{display:block;font-size:clamp(.82rem,2.6vw,1rem);font-weight:700}
+.tile .td{display:block;font:500 clamp(.66rem,2.1vw,.78rem)/1.3 Georgia,serif;color:#c6cee0;max-width:14em}
+@media(max-width:560px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.foot{margin:18px 0 0;text-align:center;color:#5d5a4c;font:italic 500 .95rem "Cormorant Garamond",Georgia,serif;display:flex;gap:10px;align-items:center;justify-content:center}
+.foot::before,.foot::after{content:"";width:34px;height:1px;background:#a89c78}
+
+.pbar{align-items:center;min-height:56px}.chips{align-self:center;margin:0}.chip{margin:0}
+.tile{justify-content:flex-start;padding-top:26px}
+/* ===================== DASHBOARD (default) ===================== */
+.dash{--bg0:#0a101d;--glowA:rgba(99,102,241,.28);--glowB:rgba(20,184,166,.18);--side1:#0e1730;--side2:#0b1222;--line:rgba(148,163,184,.16);--tx:#e8edf7;--mu:#a9b4c9;--nvtx:#b6c0d4;--lab:#7f8db0;--cardA:#121b2e;--cardB:#0f1727;--cardAh:#141f35;--cardBh:#101a2c;--shd:rgba(2,6,23,.45);--hi:rgba(255,255,255,.05);--gh:#c7d0e4;--hov:rgba(255,255,255,.06);--h1:#0f1b38;--h2:#1a1747;--h3:#12264a;
+ font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--tx);
+ background:radial-gradient(900px 520px at 88% -8%,var(--glowA),transparent 60%),radial-gradient(720px 420px at 0% 105%,var(--glowB),transparent 60%),var(--bg0)}
+html[data-theme="ocean"] .dash{--bg0:#06222c;--glowA:rgba(14,165,233,.3);--glowB:rgba(16,185,129,.2);--side1:#08303d;--side2:#062029;--line:rgba(125,211,252,.2);--tx:#e6f6fb;--mu:#a5c4d0;--nvtx:#b3d3df;--lab:#7fb0c2;--cardA:#0b3342;--cardB:#082a36;--cardAh:#0d3b4d;--cardBh:#0a3140;--shd:rgba(0,20,30,.5);--h1:#06304a;--h2:#0b3b57;--h3:#083a45}
+html[data-theme="dusk"] .dash{--bg0:#170f2b;--glowA:rgba(168,85,247,.32);--glowB:rgba(244,114,182,.2);--side1:#201440;--side2:#160d2e;--line:rgba(196,181,253,.2);--tx:#f1ebff;--mu:#bfb3de;--nvtx:#cfc4ee;--lab:#9c8fcb;--cardA:#21173f;--cardB:#1a1233;--cardAh:#271c4c;--cardBh:#1f1640;--shd:rgba(10,4,25,.5);--h1:#2a1458;--h2:#3a1b6b;--h3:#22164f}
+html[data-theme="light"] .dash{--bg0:#eef2f8;--glowA:rgba(99,102,241,.16);--glowB:rgba(20,184,166,.14);--side1:#ffffff;--side2:#f4f7fb;--line:rgba(15,23,42,.12);--tx:#0f172a;--mu:#475569;--nvtx:#334155;--lab:#64748b;--cardA:#ffffff;--cardB:#f7f9fc;--cardAh:#ffffff;--cardBh:#f1f5f9;--shd:rgba(15,23,42,.12);--hi:rgba(255,255,255,.9);--gh:#334155;--hov:rgba(15,23,42,.06)}
+.mod,.nv{--ac:var(--a)}
+html[data-theme="light"] .mod,html[data-theme="light"] .nv{--ac:var(--ad,var(--a))}
+.dash *{box-sizing:border-box}
+.dsb{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 22px;background:linear-gradient(180deg,var(--side1),var(--side2));border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{width:46px;height:46px;flex:none}
+.brand b{display:block;font:700 1.02rem "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;color:var(--tx)}
+.brand small{display:block;color:var(--mu);font-size:.78rem;margin-top:2px}
+.dnav{display:flex;flex-direction:column;gap:4px}
+.nv{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid transparent;color:var(--nvtx);font:600 .92rem/1.2 "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.nv i{width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px rgba(var(--rgb),.16);flex:none;transition:box-shadow .18s}
+.nv.on{background:linear-gradient(90deg,var(--hov),transparent);color:var(--tx);border-color:var(--line)}
+.explain h4{margin:0 0 8px;font:700 .72rem/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lab)}
+.explain p,.explain li{font-size:.92rem;line-height:1.75;color:var(--mu);margin:0 0 20px}
+.explain ol{margin:0 0 10px;padding-left:20px}.explain li{margin:0 0 10px}
+.sbf{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.gh{all:unset;box-sizing:border-box;padding:8px 12px;border-radius:9px;border:1px solid var(--line);color:var(--gh);font:600 .82rem "Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.dmain{padding:22px clamp(18px,4vw,48px) 36px;max-width:1100px;width:100%;margin:0 auto}
+.tbar{display:flex;justify-content:flex-end;margin:0 0 14px}
+.tsw{display:flex;align-items:center;gap:10px}
+.tsw>span{font:600 .72rem "Segoe UI",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lab)}
+.tsw .sw{display:flex;gap:8px}
+.swb{all:unset;box-sizing:border-box;width:26px;height:26px;border-radius:50%;cursor:pointer;background:var(--sg);box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
+.swb:hover{transform:scale(1.14)}
+.swb.on{box-shadow:0 0 0 2px var(--tx)}
+.swb:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+.pbar .tsw{margin-left:auto;--lab:#8fa0c0;--line:rgba(148,163,184,.35);--tx:#fff}
+.hero2{position:relative;display:flex;align-items:center;min-height:250px;padding:34px clamp(22px,4vw,44px);border-radius:20px;overflow:hidden;border:1px solid transparent;
+ background:linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3)) padding-box,linear-gradient(135deg,rgba(34,211,238,.55),rgba(167,139,250,.35) 45%,rgba(148,163,184,.12)) border-box;box-shadow:0 18px 50px var(--shd),inset 0 1px 0 rgba(255,255,255,.06)}
+.hero2::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(159,182,255,.16) 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask:linear-gradient(90deg,#000,transparent 70%);mask:linear-gradient(90deg,#000,transparent 70%);pointer-events:none}
+.hv{position:absolute;right:0;top:0;bottom:0;width:62%}.hv svg{width:100%;height:100%;display:block}
+.ht{position:relative;z-index:1;max-width:560px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font:600 .74rem/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:.04em;color:#bdeaff;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35)}
+.badge i{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee}
+.hero2 h1{margin:16px 0 8px;font:700 clamp(1.5rem,3.4vw,2.5rem)/1.12 Cinzel,Georgia,serif;letter-spacing:.07em;text-align:left;background:linear-gradient(180deg,#fff 20%,#9ddcff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero2 .sub{margin:0;font:italic 500 clamp(1.1rem,2.4vw,1.55rem) "Cormorant Garamond",Georgia,serif;color:#b9c8ff;letter-spacing:.04em}
+.dsec{margin:30px 0 14px;font:700 .74rem/1.2 "Segoe UI",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lab)}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mod{all:unset;box-sizing:border-box;position:relative;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;row-gap:10px;min-height:210px;padding:20px;border-radius:16px;cursor:pointer;color:var(--tx);border:1px solid transparent;
+ background:linear-gradient(var(--cardA),var(--cardB)) padding-box,linear-gradient(140deg,rgba(var(--rgb),.45),var(--line) 45%,transparent) border-box;
+ box-shadow:0 8px 22px var(--shd),inset 0 1px 0 var(--hi);transition:transform .22s ease,box-shadow .22s ease}
+.mod::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(var(--rgb),.17),transparent 62%)}
+.ic{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,rgba(var(--rgb),.28),rgba(var(--rgb),.07));border:1px solid rgba(var(--rgb),.38)}
+.ic svg{width:26px;height:26px;fill:none;stroke:var(--ac);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease}
+.tt{font:700 1.14rem/1.25 "Segoe UI",system-ui,sans-serif;letter-spacing:.005em}
+.ds{color:var(--mu);font-size:.92rem;line-height:1.55;min-height:2.9em}
+.ft{display:flex;align-items:center;gap:10px;min-height:28px}
+.bd{display:inline-block;padding:4px 10px;border-radius:999px;font:600 .76rem/1.2 "Segoe UI",system-ui,sans-serif;color:var(--ac);background:rgba(var(--rgb),.12);border:1px solid rgba(var(--rgb),.3)}
+.st{position:absolute;top:20px;right:18px;display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 9px;border-radius:999px;font:600 .72rem/1 "Segoe UI",system-ui,sans-serif;color:#34d399;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.32)}
+html[data-theme="light"] .st{color:#047857}
+.st[hidden]{display:none}
+.st i{position:relative;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.st i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:stp 1.8s ease-out infinite}
+@keyframes stp{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+.dfoot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--lab);font:italic 500 1rem "Cormorant Garamond",Georgia,serif;letter-spacing:.03em}
+.vp{animation:vfl 9s ease-in-out infinite}.v2{animation-duration:11s;animation-delay:-3s}.v3{animation-duration:13s;animation-delay:-6s}.v4{animation-duration:10s;animation-delay:-2s}
+@keyframes vfl{50%{transform:translateY(-9px)}}
+.hx{animation:hxp 6s ease-in-out infinite}@keyframes hxp{50%{opacity:.4}}
+/* ===================== HOVER ===================== */
+.nv:hover{background:var(--hov);color:var(--tx)}
+.nv:hover i{box-shadow:0 0 0 4px rgba(var(--rgb),.3)}
+.gh:hover{background:var(--hov);border-color:var(--lab)}
+.mod:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(var(--rgb),.2),0 0 0 1px rgba(var(--rgb),.4),inset 0 1px 0 var(--hi);
+ background:linear-gradient(var(--cardAh),var(--cardBh)) padding-box,linear-gradient(140deg,rgba(var(--rgb),.95),rgba(var(--rgb),.3) 50%,var(--line)) border-box}
+.mod:hover::after{opacity:1}
+.mod:hover .ic svg{transform:scale(1.12)}
+/* ===================== ACTIVE / FOCUS ===================== */
+.mod:active{transform:translateY(-1px) scale(.992);transition-duration:.08s}
+.mod:focus-visible,.nv:focus-visible,.gh:focus-visible{outline:2px solid rgba(var(--rgb,148,163,184),.95);outline-offset:3px}
+.nv:active{background:var(--hov)}
+/* ===================== RESPONSIF ===================== */
+@media(max-width:980px){.mods{grid-template-columns:repeat(2,1fr)}.hv{width:75%;opacity:.55}}
+@media(max-width:900px){.dsb{position:static;height:auto;flex-direction:row;align-items:center;gap:14px;padding:12px 14px;overflow-x:auto}.brand small,.explain{display:none}.dnav{flex-direction:row;gap:6px}.nv{white-space:nowrap}.sbf{margin:0 0 0 auto}}
+@media(max-width:560px){.mods{grid-template-columns:1fr}.mod{min-height:0}.hero2{min-height:230px}.hv{width:100%;opacity:.35}.brand b{white-space:nowrap}.tsw>span{display:none}}
+@media(prefers-reduced-motion:reduce){.mod,.ic svg{transition:none}}
+
+#s-menu.on{display:grid;grid-template-columns:288px 1fr;min-height:100vh}
+@media(max-width:900px){#s-menu.on{display:block}}
+.pbar{background:#0d1526;border-bottom:1px solid #22304a}
+
+#s-menu.dash{background:radial-gradient(900px 520px at 88% -8%,rgba(99,102,241,.28),transparent 60%),radial-gradient(720px 420px at 0% 105%,rgba(20,184,166,.18),transparent 60%),#0a101d}
+.dash .brand{font:inherit;white-space:normal}.dash .brand b{white-space:nowrap}
+
+#s-menu.dash{background:radial-gradient(900px 520px at 88% -8%,var(--glowA),transparent 60%),radial-gradient(720px 420px at 0% 105%,var(--glowB),transparent 60%),var(--bg0)}
+.dash .brand{font:inherit;white-space:normal}.dash .brand b{white-space:nowrap}
+:root[data-theme="ocean"]{--bg:#06222c;--card:#0a3342;--tx:#e6f6fb;--mu:#9fc3d0;--bd:#17485a;--ac:#38bdf8;--fc:#fb7185;--ok:#34d399}
+:root[data-theme="dusk"]{--bg:#170f2b;--card:#211741;--tx:#f1ebff;--mu:#b9aedb;--bd:#3a2c66;--ac:#a78bfa;--fc:#fb7185;--ok:#34d399}
+html[data-theme="ocean"] .pbar{background:#07303d;border-color:#17485a}html[data-theme="dusk"] .pbar{background:#1d1340;border-color:#3a2c66}
+:root[data-theme="dark"] .seg button:not(.sec),:root[data-theme="ocean"] .seg button:not(.sec),:root[data-theme="dusk"] .seg button:not(.sec){color:#0b1220}
+.rb svg{width:20px;height:20px;display:block}.rb{line-height:0}
+.seg button{margin:0}
+#trans{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(720px 520px at 50% 44%,rgba(var(--rgb,34,211,238),.3),transparent 65%),#070c18;opacity:0;pointer-events:none;transition:opacity .4s ease;cursor:pointer;overflow:hidden}
+#trans.on{opacity:1;pointer-events:auto}
+#trans .tx{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;color:#e8edf7;font-family:"Segoe UI",system-ui,sans-serif}
+.torb{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.torb .r{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(var(--rgb,34,211,238),.55);opacity:0}
+#trans.on .torb .r{animation:tring 2.4s ease-out infinite}#trans.on .torb .r2{animation-delay:.8s}#trans.on .torb .r3{animation-delay:1.6s}
+@keyframes tring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.torb .core{width:88px;height:88px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(var(--rgb,34,211,238),.38),rgba(var(--rgb,34,211,238),.08));border:1px solid rgba(var(--rgb,34,211,238),.55);box-shadow:0 0 44px rgba(var(--rgb,34,211,238),.4)}
+.torb .core svg{width:42px;height:42px;fill:none;stroke:var(--a,#22d3ee);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.torb .orb{position:absolute;inset:-16px;animation:spin 4s linear infinite}
+.torb .orb i{position:absolute;top:0;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--a,#22d3ee);box-shadow:0 0 12px var(--a,#22d3ee)}
+.torb .o2{inset:-34px;animation-duration:6.5s;animation-direction:reverse}.torb .o2 i{width:7px;height:7px;background:#fb7185;box-shadow:0 0 10px #fb7185}
+.tname{font:700 1.5rem/1.2 Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.tsub{position:relative;height:1.3em;width:min(300px,80vw);color:#a9b4c9;font-size:.95rem}
+.tsub span{position:absolute;left:0;right:0;opacity:0}
+#trans.on .tsub span:nth-child(1){animation:ts1 var(--dur,3500ms) linear forwards}
+#trans.on .tsub span:nth-child(2){animation:ts2 var(--dur,3500ms) linear forwards}
+#trans.on .tsub span:nth-child(3){animation:ts3 var(--dur,3500ms) linear forwards}
+@keyframes ts1{0%,28%{opacity:1}34%,100%{opacity:0}}
+@keyframes ts2{0%,30%{opacity:0}36%,62%{opacity:1}68%,100%{opacity:0}}
+@keyframes ts3{0%,64%{opacity:0}70%,100%{opacity:1}}
+.tbar2{width:min(320px,70vw);height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.tbar2 i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--a,#22d3ee),#fff)}
+#trans.on .tbar2 i{animation:tfill var(--dur,3500ms) cubic-bezier(.4,0,.2,1) forwards}
+@keyframes tfill{to{width:100%}}
+.tskip{position:absolute;z-index:1;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);left:0;right:0;text-align:center;color:#7f8db0;font:.8rem "Segoe UI",system-ui,sans-serif}
+.thx{position:absolute;left:-10%;right:-10%;bottom:8%;width:120%;height:36%;opacity:.28}
+#trans.on .thx{animation:thxm 8s linear infinite}@keyframes thxm{to{transform:translateX(-90px)}}
+:root:is([data-theme="dark"],[data-theme="ocean"],[data-theme="dusk"]) button:not(.sec):not(.chip):not(.rb):not(.gh):not(.nv):not(.mod):not(.swb){color:#0b1220}
+</style>
+</head>
+<body>
+<div id="s-title" class="scr on" role="button" tabindex="0" aria-label="Tekan di sini untuk masuk">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27428f"/><stop offset=".3" stop-color="#4f7bc9"/><stop offset=".6" stop-color="#93bdec"/><stop offset=".85" stop-color="#dcebfa"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<radialGradient id="sun" cx="68%" cy="14%" r="55%"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset=".4" stop-color="#fff0c0" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="shaft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9baa0"/><stop offset=".2" stop-color="#eee3cf"/><stop offset=".5" stop-color="#fffaf0"/><stop offset=".78" stop-color="#e8dac1"/><stop offset="1" stop-color="#b3a288"/></linearGradient>
+<linearGradient id="shaftV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e8dac1"/><stop offset="1" stop-color="#b8a78c"/></linearGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc0ee" stop-opacity="0"/><stop offset="1" stop-color="#bcd6f4" stop-opacity=".78"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7428"/><stop offset=".35" stop-color="#f6df94"/><stop offset=".6" stop-color="#d9b14f"/><stop offset="1" stop-color="#8b651f"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffefc0" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="portalG" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff3cf"/><stop offset="1" stop-color="#ffd98a"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset=".6" stop-color="#ecdfc8"/><stop offset="1" stop-color="#d9e3f2"/></linearGradient>
+<linearGradient id="rayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="cmg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".15" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset=".7" stop-color="#000"/></linearGradient>
+<linearGradient id="cmg2" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000"/><stop offset=".6" stop-color="#fff" stop-opacity=".8"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="cm1"><rect width="2200" height="900" fill="url(#cmg1)"/></mask><mask id="cm2"><rect width="2200" height="900" fill="url(#cmg2)"/></mask>
+<clipPath id="op"><path d="M680 650V390A120 120 0 0 1 920 390V650Z"/></clipPath>
+<filter id="b3"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="b10" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="b24" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .06" numOctaves="3" seed="3" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .34 -.1" result="tt"/><feComposite in="tt" in2="SourceAlpha" operator="in" result="tc"/><feBlend in="tc" in2="SourceGraphic" mode="multiply"/></filter>
+<filter id="cf1" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0035 .009" numOctaves="5" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3 0 0 0 -1.15"/></filter>
+<filter id="cf2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".005 .014" numOctaves="5" seed="29"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3.2 0 0 0 -1.2"/></filter>
+<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter>
+<g id="pil"><rect x="8" y="46" width="84" height="1800" fill="url(#shaft)"/>
+<path d="M24 46V1846M40 46V1846M56 46V1846M72 46V1846" stroke="#a89678" stroke-opacity=".22" stroke-width="2" fill="none"/>
+<rect x="8" y="46" width="12" height="1800" fill="#6d5c42" opacity=".16"/><rect x="80" y="46" width="12" height="1800" fill="#5a4a34" opacity=".2"/><rect x="46" y="46" width="6" height="1800" fill="#fff" opacity=".3"/>
+<g fill="url(#gold)"><rect x="2" y="150" width="96" height="14" rx="7"/><rect x="2" y="360" width="96" height="14" rx="7"/><rect x="2" y="570" width="96" height="14" rx="7"/><rect x="2" y="780" width="96" height="14" rx="7"/><rect x="2" y="990" width="96" height="14" rx="7"/><rect x="2" y="1200" width="96" height="14" rx="7"/><rect x="2" y="1410" width="96" height="14" rx="7"/><rect x="2" y="1620" width="96" height="14" rx="7"/></g>
+<rect x="-8" y="22" width="116" height="26" rx="10" fill="url(#shaft)"/><rect x="-18" y="0" width="136" height="26" rx="12" fill="url(#shaft)"/><rect x="-8" y="40" width="116" height="3" fill="#b9a98b" opacity=".6"/>
+<rect x="8" y="46" width="84" height="1800" fill="url(#haze)"/></g>
+<g id="beam"><rect width="1000" height="30" fill="url(#shaftV)"/><rect y="30" width="1000" height="12" fill="#7d93bd" opacity=".25"/></g>
+<g id="fin"><circle cx="0" cy="-42" r="48" fill="url(#glow)" opacity=".75"/>
+<path d="M0 0C-26 -2 -30 -30 -14 -50C-12 -40 -6 -34 -2 -32C-10 -56 0 -76 10 -94C14 -66 34 -52 28 -26C26 -10 14 0 0 0Z" fill="url(#gold)" stroke="#8b651f" stroke-width="1" stroke-opacity=".5"/>
+<path d="M0 -2C-12 -4 -14 -20 -6 -32C-2 -26 0 -24 2 -22C0 -38 6 -48 8 -58C12 -42 20 -32 16 -18C14 -8 8 -2 0 -2Z" fill="#fff4b8"/></g>
+</defs></svg>
+<div id="stage"><div id="zoom">
+<div class="ly l-sky"><svg viewBox="0 0 1600 900"><rect width="1600" height="900" fill="url(#sk)"/><rect width="1600" height="900" fill="url(#sun)"/></svg></div>
+<div class="ly l-cb"><canvas id="cvA" class="drift d1" width="880" height="360" style="display:block;width:2200px;height:900px;margin-left:-300px;opacity:.92"></canvas></div>
+<div class="ly l-rays"><svg viewBox="0 0 1600 900"><g fill="url(#rayg)" opacity=".55"><polygon points="1180,-40 1330,-40 700,900 280,900"/><polygon points="1000,-40 1090,-40 900,900 640,900"/><polygon points="1380,-40 1490,-40 1240,900 960,900"/></g></svg></div>
+<div class="ly l-far"><svg viewBox="0 0 1600 900"><g filter="url(#b3)" opacity=".42"><use href="#pil" transform="translate(350 300) scale(.36)"/><use href="#pil" transform="translate(470 270) scale(.36)"/><use href="#pil" transform="translate(1010 280) scale(.36)"/><use href="#pil" transform="translate(1150 310) scale(.36)"/><use href="#pil" transform="translate(1270 260) scale(.36)"/></g></svg></div>
+<div class="ly l-cm"><canvas id="cvB" class="drift d2" width="880" height="360" style="display:block;width:2200px;height:900px;margin-left:-300px;opacity:.78"></canvas></div>
+<div class="ly l-mid"><svg viewBox="0 0 1600 900"><g filter="url(#b3)" opacity=".62"><use href="#pil" transform="translate(425 250) scale(.5)"/><use href="#pil" transform="translate(500 280) scale(.42)"/><use href="#pil" transform="translate(1100 240) scale(.5)"/><use href="#pil" transform="translate(1180 275) scale(.42)"/></g>
+<use href="#pil" filter="url(#tex)" transform="translate(560 190) scale(.62)"/><use href="#fin" transform="translate(591 190) scale(.7)"/>
+<use href="#pil" filter="url(#tex)" transform="translate(960 170) scale(.62)"/><use href="#fin" transform="translate(991 170) scale(.7)"/></svg></div>
+<div class="ly l-door">
+<svg viewBox="0 0 1600 900"><g filter="url(#tex)"><polygon points="600,650 1000,650 1950,900 -350,900" fill="url(#floor)"/></g>
+<g stroke="#cdbb9e" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M599 650L-350 900M678 650L100 900M739 650L450 900M800 650V900M861 650L1150 900M922 650L1500 900M1001 650L1950 900"/><path d="M516 672H1084M410 700H1190M258 740H1342M49 795H1551M-228 868H1828"/></g>
+<ellipse cx="800" cy="668" rx="190" ry="24" fill="url(#glow)" opacity=".8"/>
+<rect x="600" y="664" width="400" height="16" fill="#e6d7bc"/><rect x="600" y="680" width="400" height="8" fill="#8a7a60" opacity=".2"/><rect x="620" y="650" width="360" height="14" fill="#f3e7d2"/><ellipse cx="800" cy="652" rx="175" ry="7" fill="#5a4a34" opacity=".28"/></svg>
+<svg viewBox="0 0 1600 900" style="position:absolute;left:0;top:0"><g clip-path="url(#op)"><rect x="680" y="270" width="240" height="380" fill="url(#portalG)"/>
+<g fill="none" stroke="#fff" stroke-width="3" filter="url(#b3)"><path transform="translate(800 540) scale(.82) translate(-800 -540)" d="M680 650V390A120 120 0 0 1 920 390V650" stroke-opacity=".7"/><path transform="translate(800 540) scale(.64) translate(-800 -540)" d="M680 650V390A120 120 0 0 1 920 390V650" stroke-opacity=".6"/><path transform="translate(800 540) scale(.48) translate(-800 -540)" d="M680 650V390A120 120 0 0 1 920 390V650" stroke-opacity=".5"/><path transform="translate(800 540) scale(.34) translate(-800 -540)" d="M680 650V390A120 120 0 0 1 920 390V650" stroke-opacity=".45"/><path transform="translate(800 540) scale(.22) translate(-800 -540)" d="M680 650V390A120 120 0 0 1 920 390V650" stroke-opacity=".4"/></g></g></svg>
+<svg viewBox="0 0 1600 900" style="position:absolute;left:0;top:0"><path fill-rule="evenodd" fill="url(#shaft)" stroke="#fff7e6" stroke-width="4" d="M650 650V390A150 150 0 0 1 950 390V650ZM680 650V390A120 120 0 0 1 920 390V650Z"/>
+<path d="M665 650V390A135 135 0 0 1 935 390V650" fill="none" stroke="url(#gold)" stroke-width="3"/><path d="M680 650V390A120 120 0 0 1 920 390V650" fill="none" stroke="#8a7550" stroke-opacity=".5" stroke-width="3"/>
+<use href="#fin" transform="translate(800 250) scale(.9)"/><g fill="url(#gold)"><rect x="644" y="624" width="44" height="28" rx="5"/><rect x="912" y="624" width="44" height="28" rx="5"/></g></svg>
+<div class="door"><div class="leaf L"><svg viewBox="0 0 120 380"><g fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"><path d="M14 380V124Q14 30 118 20"/><circle cx="120" cy="190" r="62"/><circle cx="120" cy="190" r="53" stroke-width="2"/><circle cx="120" cy="190" r="45" stroke-width="5" stroke-dasharray="2 10" stroke-opacity=".8"/><path d="M106 150C106 168 134 168 134 190C134 212 106 212 106 230M134 150C134 168 106 168 106 190C106 212 134 212 134 230"/></g><g stroke="#d9b14f" stroke-width="2" stroke-linecap="round"><path d="M110 161L130 160M107 190L133 191M110 220L130 219"/></g><g fill="url(#gold)"><circle cx="120" cy="122" r="4"/><circle cx="120" cy="258" r="4"/></g></svg></div><div class="leaf R"><svg viewBox="0 0 120 380"><g fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linecap="round"><path d="M106 380V124Q106 30 2 20"/><circle cx="0" cy="190" r="62"/><circle cx="0" cy="190" r="53" stroke-width="2"/><circle cx="0" cy="190" r="45" stroke-width="5" stroke-dasharray="2 10" stroke-opacity=".8"/><path d="M-14 150C-14 168 14 168 14 190C14 212 -14 212 -14 230M14 150C14 168 -14 168 -14 190C-14 212 14 212 14 230"/></g><g stroke="#d9b14f" stroke-width="2" stroke-linecap="round"><path d="M-10 161L10 160M-13 190L13 191M-10 220L10 219"/></g><g fill="url(#gold)"><circle cx="0" cy="122" r="4"/><circle cx="0" cy="258" r="4"/></g></svg></div></div>
+<div class="bloom"></div></div>
+<div class="ly l-near"><svg viewBox="0 0 1600 900"><use href="#pil" filter="url(#tex)" transform="translate(250 90) scale(.9)"/><use href="#fin" transform="translate(295 90)"/><use href="#pil" filter="url(#tex)" transform="translate(1240 60) scale(.95)"/><use href="#fin" transform="translate(1287 60) scale(1.05)"/>
+<use href="#pil" filter="url(#tex)" transform="translate(30 -60) scale(1.5)"/><use href="#pil" filter="url(#tex)" transform="translate(1420 -80) scale(1.5)"/></svg></div>
+<div class="ly l-fog"><svg viewBox="0 0 1600 900"><g class="drift f1" filter="url(#b24)" fill="#fff" opacity=".8"><ellipse cx="300" cy="860" rx="520" ry="90"/><ellipse cx="1300" cy="870" rx="540" ry="90"/><ellipse cx="800" cy="905" rx="720" ry="80"/></g><g class="drift f2" filter="url(#b24)" fill="#fff" opacity=".35"><ellipse cx="500" cy="700" rx="420" ry="50"/><ellipse cx="1150" cy="740" rx="440" ry="50"/></g></svg></div>
+<div class="ly l-dust"><div id="dustbox"></div></div>
+</div></div>
+<div id="vig"></div><svg id="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#gr)"/></svg><div id="streak"></div><div id="flash"></div>
+<div class="band">TEKAN DI SINI UNTUK MASUK</div>
+</div>
+<div id="s-menu" class="scr dash">
+<aside class="dsb" aria-label="Navigasi dan penjelasan">
+<div class="brand"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Logo: heliks DNA dan virus">
+<defs><radialGradient id="lg1" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#7fa8ff"/><stop offset="1" stop-color="#2c3a80"/></radialGradient></defs>
+<circle cx="60" cy="60" r="54" fill="url(#lg1)" stroke="#e8d9a0" stroke-width="3"/>
+<circle class="pulse" cx="60" cy="60" r="46" fill="none" stroke="#e8d9a0" stroke-width="1.5"/>
+<g stroke="#cfe0ff" stroke-width="2" stroke-linecap="round">
+<path class="rung" d="M47 28h26M50.4 36.7h19.2M46 60h28M50.4 83.3h19.2M47 92h26"/></g>
+<g fill="none" stroke-width="4" stroke-linecap="round">
+<path class="s1" pathLength="100" stroke="#ffffff" d="M46 26C46 44 74 44 74 60C74 76 46 76 46 94"/>
+<path class="s2" pathLength="100" stroke="#ffd36a" d="M74 26C74 44 46 44 46 60C46 76 74 76 74 94"/></g>
+<g class="orbit"><circle cx="60" cy="9" r="5" fill="#ff7a62"/><path d="M60 3v-2M55.5 5l-1.5-1.5M64.5 5l1.5-1.5" stroke="#ff7a62" stroke-width="2" stroke-linecap="round"/></g>
+</svg><div><b>Kelompok 2</b><small>Prediksi penyebaran penyakit</small></div></div>
+<nav class="dnav"><button class="nv on" data-go="menu" style="--a:#94a3b8;--ad:#475569;--rgb:148,163,184"><i></i>Dashboard</button><button class="nv" data-go="data" style="--a:#22d3ee;--ad:#0891b2;--rgb:34,211,238"><i></i>Data</button><button class="nv" data-go="penyakit" style="--a:#fb7185;--ad:#e11d48;--rgb:251,113,133"><i></i>Penyakit</button><button class="nv" data-go="hasil" style="--a:#34d399;--ad:#059669;--rgb:52,211,153"><i></i>Hasil</button><button class="nv" data-go="langkah" style="--a:#a78bfa;--ad:#7c3aed;--rgb:167,139,250"><i></i>Rumus dan Langkah</button><button class="nv" data-go="eksperimen" style="--a:#f472b6;--ad:#db2777;--rgb:244,114,182"><i></i>Eksperimen</button><button class="nv" data-go="panduan" style="--a:#cbd5e1;--ad:#475569;--rgb:203,213,225"><i></i>Panduan</button></nav>
+<div class="explain"><h4>Tentang aplikasi</h4><p>Mencari laju penularan (β) dan laju pemulihan (γ) yang paling cocok dengan data kasus memakai algoritma genetika, lalu memperkirakan penyebarannya ke depan.</p>
+<h4>Alur singkat</h4><ol><li>Isi data kasus di modul Data.</li><li>Tekan Hitung hasil.</li><li>Baca grafik dan prakiraan di modul Hasil.</li></ol></div>
+<div class="sbf"><button class="gh" id="sbTitle">Layar awal</button></div>
+</aside>
+<main class="dmain">
+<div class="tbar"><div class="tsw" role="group" aria-label="Tema tampilan"><span>Tema</span><div class="sw"><button class="swb" data-t="dark" title="Malam" aria-label="Tema Malam" style="--sg:linear-gradient(135deg,#0a101d 50%,#6366f1 50%)"></button><button class="swb" data-t="ocean" title="Samudra" aria-label="Tema Samudra" style="--sg:linear-gradient(135deg,#06222c 50%,#0ea5e9 50%)"></button><button class="swb" data-t="dusk" title="Senja" aria-label="Tema Senja" style="--sg:linear-gradient(135deg,#170f2b 50%,#a855f7 50%)"></button><button class="swb" data-t="light" title="Terang" aria-label="Tema Terang" style="--sg:linear-gradient(135deg,#ffffff 50%,#cbd5e1 50%)"></button></div></div></div>
+<section class="hero2"><div class="hv"><svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="h_s1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+<linearGradient id="h_s2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+<linearGradient id="h_mg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="h_vg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fed7aa"/><stop offset=".6" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></radialGradient>
+<mask id="h_m"><rect width="480" height="240" fill="url(#h_mg)"/></mask>
+<filter id="h_b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="h_v"><circle r="9" fill="url(#h_vg)" stroke="none"/><g stroke="#fb7185" stroke-width="1.6" stroke-linecap="round" fill="#fb7185"><line x1="9.0" y1="0.0" x2="15.0" y2="0.0"/><circle cx="16.5" cy="0.0" r="1.7" stroke="none"/><line x1="7.8" y1="4.5" x2="13.0" y2="7.5"/><circle cx="14.3" cy="8.2" r="1.7" stroke="none"/><line x1="4.5" y1="7.8" x2="7.5" y2="13.0"/><circle cx="8.3" cy="14.3" r="1.7" stroke="none"/><line x1="0.0" y1="9.0" x2="0.0" y2="15.0"/><circle cx="0.0" cy="16.5" r="1.7" stroke="none"/><line x1="-4.5" y1="7.8" x2="-7.5" y2="13.0"/><circle cx="-8.2" cy="14.3" r="1.7" stroke="none"/><line x1="-7.8" y1="4.5" x2="-13.0" y2="7.5"/><circle cx="-14.3" cy="8.2" r="1.7" stroke="none"/><line x1="-9.0" y1="0.0" x2="-15.0" y2="0.0"/><circle cx="-16.5" cy="0.0" r="1.7" stroke="none"/><line x1="-7.8" y1="-4.5" x2="-13.0" y2="-7.5"/><circle cx="-14.3" cy="-8.2" r="1.7" stroke="none"/><line x1="-4.5" y1="-7.8" x2="-7.5" y2="-13.0"/><circle cx="-8.3" cy="-14.3" r="1.7" stroke="none"/><line x1="-0.0" y1="-9.0" x2="-0.0" y2="-15.0"/><circle cx="-0.0" cy="-16.5" r="1.7" stroke="none"/><line x1="4.5" y1="-7.8" x2="7.5" y2="-13.0"/><circle cx="8.3" cy="-14.3" r="1.7" stroke="none"/><line x1="7.8" y1="-4.5" x2="13.0" y2="-7.5"/><circle cx="14.3" cy="-8.3" r="1.7" stroke="none"/></g></g>
+</defs>
+<g mask="url(#h_m)"><g transform="rotate(-9 240 120)">
+<g class="hx" filter="url(#h_b)" opacity=".7" fill="none" stroke-width="7"><path d="M0 120.0 L4 124.9 L8 129.7 L12 134.4 L16 138.9 L20 143.2 L24 147.2 L28 150.9 L32 154.2 L36 157.0 L40 159.4 L44 161.4 L48 162.8 L52 163.6 L56 164.0 L60 163.8 L64 163.1 L68 161.8 L72 160.0 L76 157.7 L80 155.0 L84 151.8 L88 148.2 L92 144.3 L96 140.1 L100 135.7 L104 131.0 L108 126.2 L112 121.3 L116 116.5 L120 111.6 L124 106.9 L128 102.3 L132 97.9 L136 93.9 L140 90.1 L144 86.7 L148 83.7 L152 81.2 L156 79.1 L160 77.6 L164 76.5 L168 76.0 L172 76.1 L176 76.7 L180 77.8 L184 79.5 L188 81.6 L192 84.2 L196 87.3 L200 90.7 L204 94.6 L208 98.7 L212 103.1 L216 107.7 L220 112.5 L224 117.3 L228 122.2 L232 127.1 L236 131.8 L240 136.5 L244 140.9 L248 145.1 L252 148.9 L256 152.4 L260 155.5 L264 158.2 L268 160.4 L272 162.1 L276 163.2 L280 163.9 L284 164.0 L288 163.5 L292 162.6 L296 161.1 L300 159.0 L304 156.6 L308 153.6 L312 150.3 L316 146.5 L320 142.5 L324 138.1 L328 133.6 L332 128.9 L336 124.0 L340 119.1 L344 114.3 L348 109.5 L352 104.8 L356 100.3 L360 96.1 L364 92.1 L368 88.5 L372 85.3 L376 82.5 L380 80.2 L384 78.4 L388 77.0 L392 76.3 L396 76.0 L400 76.3 L404 77.1 L408 78.5 L412 80.4 L416 82.7 L420 85.5 L424 88.8 L428 92.4 L432 96.4 L436 100.7 L440 105.2 L444 109.8 L448 114.6 L452 119.5 L456 124.4 L460 129.2 L464 133.9 L468 138.5 L472 142.8 L476 146.8 L480 150.5" stroke="url(#h_s1)"/><path d="M0 120.0 L4 115.1 L8 110.3 L12 105.6 L16 101.1 L20 96.8 L24 92.8 L28 89.1 L32 85.8 L36 83.0 L40 80.6 L44 78.6 L48 77.2 L52 76.4 L56 76.0 L60 76.2 L64 76.9 L68 78.2 L72 80.0 L76 82.3 L80 85.0 L84 88.2 L88 91.8 L92 95.7 L96 99.9 L100 104.3 L104 109.0 L108 113.8 L112 118.7 L116 123.5 L120 128.4 L124 133.1 L128 137.7 L132 142.1 L136 146.1 L140 149.9 L144 153.3 L148 156.3 L152 158.8 L156 160.9 L160 162.4 L164 163.5 L168 164.0 L172 163.9 L176 163.3 L180 162.2 L184 160.5 L188 158.4 L192 155.8 L196 152.7 L200 149.3 L204 145.4 L208 141.3 L212 136.9 L216 132.3 L220 127.5 L224 122.7 L228 117.8 L232 112.9 L236 108.2 L240 103.5 L244 99.1 L248 94.9 L252 91.1 L256 87.6 L260 84.5 L264 81.8 L268 79.6 L272 77.9 L276 76.8 L280 76.1 L284 76.0 L288 76.5 L292 77.4 L296 78.9 L300 81.0 L304 83.4 L308 86.4 L312 89.7 L316 93.5 L320 97.5 L324 101.9 L328 106.4 L332 111.1 L336 116.0 L340 120.9 L344 125.7 L348 130.5 L352 135.2 L356 139.7 L360 143.9 L364 147.9 L368 151.5 L372 154.7 L376 157.5 L380 159.8 L384 161.6 L388 163.0 L392 163.7 L396 164.0 L400 163.7 L404 162.9 L408 161.5 L412 159.6 L416 157.3 L420 154.5 L424 151.2 L428 147.6 L432 143.6 L436 139.3 L440 134.8 L444 130.2 L448 125.4 L452 120.5 L456 115.6 L460 110.8 L464 106.1 L468 101.5 L472 97.2 L476 93.2 L480 89.5" stroke="url(#h_s2)"/></g>
+<g stroke="#9fb6ff" stroke-width="1.6"><line x1="12" y1="134.4" x2="12" y2="105.6" stroke-opacity="0.67"/><line x1="28" y1="150.9" x2="28" y2="89.1" stroke-opacity="0.54"/><line x1="44" y1="161.4" x2="44" y2="78.6" stroke-opacity="0.34"/><line x1="60" y1="163.8" x2="60" y2="76.2" stroke-opacity="0.20"/><line x1="76" y1="157.7" x2="76" y2="82.3" stroke-opacity="0.43"/><line x1="92" y1="144.3" x2="92" y2="95.7" stroke-opacity="0.61"/><line x1="108" y1="126.2" x2="108" y2="113.8" stroke-opacity="0.69"/><line x1="124" y1="106.9" x2="124" y2="133.1" stroke-opacity="0.67"/><line x1="140" y1="90.1" x2="140" y2="149.9" stroke-opacity="0.55"/><line x1="156" y1="79.1" x2="156" y2="160.9" stroke-opacity="0.35"/><line x1="172" y1="76.1" x2="172" y2="163.9" stroke-opacity="0.19"/><line x1="188" y1="81.6" x2="188" y2="158.4" stroke-opacity="0.42"/><line x1="204" y1="94.6" x2="204" y2="145.4" stroke-opacity="0.60"/><line x1="220" y1="112.5" x2="220" y2="127.5" stroke-opacity="0.69"/><line x1="236" y1="131.8" x2="236" y2="108.2" stroke-opacity="0.68"/><line x1="252" y1="148.9" x2="252" y2="91.1" stroke-opacity="0.56"/><line x1="268" y1="160.4" x2="268" y2="79.6" stroke-opacity="0.37"/><line x1="284" y1="164.0" x2="284" y2="76.0" stroke-opacity="0.17"/><line x1="300" y1="159.0" x2="300" y2="81.0" stroke-opacity="0.40"/><line x1="316" y1="146.5" x2="316" y2="93.5" stroke-opacity="0.59"/><line x1="332" y1="128.9" x2="332" y2="111.1" stroke-opacity="0.69"/><line x1="348" y1="109.5" x2="348" y2="130.5" stroke-opacity="0.68"/><line x1="364" y1="92.1" x2="364" y2="147.9" stroke-opacity="0.58"/><line x1="380" y1="80.2" x2="380" y2="159.8" stroke-opacity="0.38"/><line x1="396" y1="76.0" x2="396" y2="164.0" stroke-opacity="0.15"/><line x1="412" y1="80.4" x2="412" y2="159.6" stroke-opacity="0.39"/><line x1="428" y1="92.4" x2="428" y2="147.6" stroke-opacity="0.58"/><line x1="444" y1="109.8" x2="444" y2="130.2" stroke-opacity="0.69"/><line x1="460" y1="129.2" x2="460" y2="110.8" stroke-opacity="0.69"/><line x1="476" y1="146.8" x2="476" y2="93.2" stroke-opacity="0.59"/></g>
+<g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M0 120.0 L4 115.1 L8 110.3 L12 105.6 L16 101.1 L20 96.8 L24 92.8 L28 89.1 L32 85.8 L36 83.0 L40 80.6 L44 78.6 L48 77.2 L52 76.4 L56 76.0 L60 76.2 L64 76.9 L68 78.2 L72 80.0 L76 82.3 L80 85.0 L84 88.2 L88 91.8 L92 95.7 L96 99.9 L100 104.3 L104 109.0 L108 113.8 L112 118.7 L116 123.5 L120 128.4 L124 133.1 L128 137.7 L132 142.1 L136 146.1 L140 149.9 L144 153.3 L148 156.3 L152 158.8 L156 160.9 L160 162.4 L164 163.5 L168 164.0 L172 163.9 L176 163.3 L180 162.2 L184 160.5 L188 158.4 L192 155.8 L196 152.7 L200 149.3 L204 145.4 L208 141.3 L212 136.9 L216 132.3 L220 127.5 L224 122.7 L228 117.8 L232 112.9 L236 108.2 L240 103.5 L244 99.1 L248 94.9 L252 91.1 L256 87.6 L260 84.5 L264 81.8 L268 79.6 L272 77.9 L276 76.8 L280 76.1 L284 76.0 L288 76.5 L292 77.4 L296 78.9 L300 81.0 L304 83.4 L308 86.4 L312 89.7 L316 93.5 L320 97.5 L324 101.9 L328 106.4 L332 111.1 L336 116.0 L340 120.9 L344 125.7 L348 130.5 L352 135.2 L356 139.7 L360 143.9 L364 147.9 L368 151.5 L372 154.7 L376 157.5 L380 159.8 L384 161.6 L388 163.0 L392 163.7 L396 164.0 L400 163.7 L404 162.9 L408 161.5 L412 159.6 L416 157.3 L420 154.5 L424 151.2 L428 147.6 L432 143.6 L436 139.3 L440 134.8 L444 130.2 L448 125.4 L452 120.5 L456 115.6 L460 110.8 L464 106.1 L468 101.5 L472 97.2 L476 93.2 L480 89.5" stroke="url(#h_s2)"/><path d="M0 120.0 L4 124.9 L8 129.7 L12 134.4 L16 138.9 L20 143.2 L24 147.2 L28 150.9 L32 154.2 L36 157.0 L40 159.4 L44 161.4 L48 162.8 L52 163.6 L56 164.0 L60 163.8 L64 163.1 L68 161.8 L72 160.0 L76 157.7 L80 155.0 L84 151.8 L88 148.2 L92 144.3 L96 140.1 L100 135.7 L104 131.0 L108 126.2 L112 121.3 L116 116.5 L120 111.6 L124 106.9 L128 102.3 L132 97.9 L136 93.9 L140 90.1 L144 86.7 L148 83.7 L152 81.2 L156 79.1 L160 77.6 L164 76.5 L168 76.0 L172 76.1 L176 76.7 L180 77.8 L184 79.5 L188 81.6 L192 84.2 L196 87.3 L200 90.7 L204 94.6 L208 98.7 L212 103.1 L216 107.7 L220 112.5 L224 117.3 L228 122.2 L232 127.1 L236 131.8 L240 136.5 L244 140.9 L248 145.1 L252 148.9 L256 152.4 L260 155.5 L264 158.2 L268 160.4 L272 162.1 L276 163.2 L280 163.9 L284 164.0 L288 163.5 L292 162.6 L296 161.1 L300 159.0 L304 156.6 L308 153.6 L312 150.3 L316 146.5 L320 142.5 L324 138.1 L328 133.6 L332 128.9 L336 124.0 L340 119.1 L344 114.3 L348 109.5 L352 104.8 L356 100.3 L360 96.1 L364 92.1 L368 88.5 L372 85.3 L376 82.5 L380 80.2 L384 78.4 L388 77.0 L392 76.3 L396 76.0 L400 76.3 L404 77.1 L408 78.5 L412 80.4 L416 82.7 L420 85.5 L424 88.8 L428 92.4 L432 96.4 L436 100.7 L440 105.2 L444 109.8 L448 114.6 L452 119.5 L456 124.4 L460 129.2 L464 133.9 L468 138.5 L472 142.8 L476 146.8 L480 150.5" stroke="url(#h_s1)"/></g></g></g>
+<g class="vp v1" opacity=".85"><use href="#h_v" transform="translate(88 46) scale(1.5)"/></g>
+<g class="vp v2" opacity=".6"><use href="#h_v" transform="translate(418 64) scale(1.05)"/></g>
+<g class="vp v3" opacity=".45" filter="url(#h_b)"><use href="#h_v" transform="translate(346 204) scale(1.9)"/></g>
+<g class="vp v4" opacity=".7"><use href="#h_v" transform="translate(150 206) scale(.8)"/></g>
+<g fill="#bae6fd"><circle cx="40" cy="150" r="2" opacity=".6"/><circle cx="210" cy="30" r="1.6" opacity=".5"/><circle cx="300" cy="120" r="2.2" opacity=".35"/><circle cx="450" cy="170" r="1.8" opacity=".5"/><circle cx="120" cy="120" r="1.4" opacity=".5"/><circle cx="380" cy="28" r="1.6" opacity=".45"/></g>
+</svg></div><div class="ht"><span class="badge"><i></i>Sistem Prediksi Berbasis Algoritma Genetika</span>
+<h1>PREDIKSI PENYEBARAN<br>PENYAKIT MENULAR</h1><p class="sub">dengan Algoritma Genetika</p></div></section>
+<h2 class="dsec">Modul</h2>
+<div id="grid" class="mods"><button class="mod" data-go="data" data-module="data" style="--a:#22d3ee;--ad:#0891b2;--rgb:34,211,238"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span><span class="tt">Data</span><span class="ds">Isi data kasus dan atur parameter</span><span class="ft"><span class="bd">10 dataset contoh</span></span></button><button class="mod" data-go="penyakit" data-module="penyakit" style="--a:#fb7185;--ad:#e11d48;--rgb:251,113,133"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span class="tt">Penyakit</span><span class="ds">Penyebab, solusi, dan jurnal acuan</span><span class="ft"><span class="bd">10 penyakit</span></span></button><button class="mod" data-go="hasil" data-module="hasil" style="--a:#34d399;--ad:#059669;--rgb:52,211,153"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4M3 20h18"/><path d="M6 15l4-5 3 3 5-7"/></svg></span><span class="tt">Hasil</span><span class="ds">Grafik, prakiraan, dan skenario</span><span class="ft"><span class="bd">Siap pakai</span><span class="st" id="stHasil" hidden><i></i>Simulasi Aktif</span></span></button><button class="mod" data-go="langkah" data-module="langkah" style="--a:#a78bfa;--ad:#7c3aed;--rgb:167,139,250"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5H7l6 7-6 7h11"/></svg></span><span class="tt">Rumus dan Langkah</span><span class="ds">Perhitungan tiap generasi</span><span class="ft"><span class="bd">4 rumus</span></span></button><button class="mod" data-go="eksperimen" data-module="eksperimen" style="--a:#f472b6;--ad:#db2777;--rgb:244,114,182"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg></span><span class="tt">Eksperimen</span><span class="ds">Bandingkan kombinasi parameter</span><span class="ft"><span class="bd">16 kombinasi</span></span></button><button class="mod" data-go="panduan" data-module="panduan" style="--a:#cbd5e1;--ad:#475569;--rgb:203,213,225"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></span><span class="tt">Panduan</span><span class="ds">Cara pakai dan arti istilah</span><span class="ft"><span class="bd">Mulai di sini</span></span></button></div>
+<footer class="dfoot">Modul pengembangan berikutnya segera hadir.</footer>
+</main>
+</div>
+<div id="s-page" class="scr">
+<div class="pbar"><button class="rb" id="back" aria-label="Kembali ke menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5l-7 7 7 7"/></svg></button><div class="chips" id="chips"><button class="chip on" data-go="data">Data</button><button class="chip" data-go="penyakit">Penyakit</button><button class="chip" data-go="hasil">Hasil</button><button class="chip" data-go="langkah">Rumus dan langkah</button><button class="chip" data-go="eksperimen">Eksperimen</button><button class="chip" data-go="panduan">Panduan</button></div><div class="tsw" role="group" aria-label="Tema tampilan"><span>Tema</span><div class="sw"><button class="swb" data-t="dark" title="Malam" aria-label="Tema Malam" style="--sg:linear-gradient(135deg,#0a101d 50%,#6366f1 50%)"></button><button class="swb" data-t="ocean" title="Samudra" aria-label="Tema Samudra" style="--sg:linear-gradient(135deg,#06222c 50%,#0ea5e9 50%)"></button><button class="swb" data-t="dusk" title="Senja" aria-label="Tema Senja" style="--sg:linear-gradient(135deg,#170f2b 50%,#a855f7 50%)"></button><button class="swb" data-t="light" title="Terang" aria-label="Tema Terang" style="--sg:linear-gradient(135deg,#ffffff 50%,#cbd5e1 50%)"></button></div></div></div>
+<main>
+
+<section class="page" id="p-data">
+<h2 class="pt">Data</h2>
+<div class="card">
+<label for="dz">Jenis penyakit</label>
+<select id="dz"></select>
+<p id="dnote" class="muted"></p>
+</div>
+<div class="card">
+<label for="data">Data kasus aktif (angka dipisah koma atau spasi, minimal 10)</label>
+<textarea id="data"></textarea>
+<div class="row"><button class="sec" id="gen">Data contoh baru</button><label class="btn" for="csv">Unggah CSV</label><input id="csv" type="file" accept=".csv,.txt,text/csv,text/plain" hidden></div>
+<div class="grid" style="margin-top:14px">
+<div><label for="N">Total populasi</label><input id="N" type="number" value="10000" min="100"></div>
+<div><label for="DU">Satuan data (1 angka = 1 ...)</label><select id="DU"><option value="hari">Hari</option><option value="minggu">Minggu</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option></select></div>
+<div><label for="D0">Tanggal data terakhir</label><input id="D0" type="date"></div>
+<div><label for="D1">Prakiraan sampai tanggal</label><input id="D1" type="date"></div>
+</div>
+<p id="hn" class="muted"></p>
+</div>
+<div class="card"><label>Metode seleksi</label>
+<div class="seg" id="seg"><button id="sm1">Acak</button><button id="sm2" class="sec">Roulette wheel</button></div>
+<p id="segn" class="muted">Pasangan orang tua dipilih acak, tanpa melihat fitness.</p></div>
+<details class="card" id="dSet"><summary>Pengaturan algoritma</summary>
+<div class="grid">
+<div><label for="P">Jumlah kromosom (n)</label><input id="P" type="number" value="5" min="3" max="10"></div>
+<div><label for="PC">Peluang crossover (Pc)</label><input id="PC" type="number" value="1" min="0" max="1" step="0.1"></div>
+<div><label for="PM">Peluang mutasi (Pm)</label><input id="PM" type="number" value="1" min="0" max="1" step="0.1"></div>
+<div><label for="NG">Maksimum generasi (N)</label><input id="NG" type="number" value="30" min="1" max="200"></div>
+<div><label for="TR">Data untuk melatih (%)</label><input id="TR" type="number" value="100" min="50" max="100" step="5"></div>
+</div>
+</details>
+<div class="row"><button class="big" id="bh">Hitung hasil</button></div>
+<p id="gn" class="muted" role="status" aria-live="polite"></p>
+</section>
+
+<section class="page" id="p-penyakit">
+<h2 class="pt">Tentang penyakit: <span id="ptitle"></span></h2>
+<div id="info"></div>
+</section>
+
+<section class="page" id="p-hasil">
+<h2 class="pt">Hasil</h2>
+<div id="hasilKosong" class="empty">Belum ada hasil. Isi data lalu tekan Hitung hasil.<br><button data-go="data">Ke halaman Data</button></div>
+<div id="hasilIsi" hidden>
+<div class="card">
+<canvas id="c1" aria-label="Grafik data, model, dan prakiraan"></canvas>
+<div class="legend"><span><i style="background:var(--mu)"></i>Data</span><span><i style="background:var(--ac)"></i>Model</span><span><i style="background:var(--fc)"></i>Prakiraan</span><span id="sl" style="display:none"><i style="background:var(--ok)"></i>Skenario</span><span id="ax"></span></div>
+<div class="res">
+<div><b id="rb">-</b><span>β (laju penularan)</span></div>
+<div><b id="rg">-</b><span>γ (laju pemulihan)</span></div>
+<div><b id="r0">-</b><span>Angka reproduksi (R0)</span></div>
+<div><b id="rf">-</b><span>Fitness terbaik (1/RMSE)</span></div>
+<div><b id="re">-</b><span>RMSE</span></div>
+<div><b id="rp">-</b><span id="rpl">Puncak prakiraan</span></div>
+<div id="rtw" style="display:none"><b id="rt">-</b><span>Galat data uji (RMSE)</span></div>
+</div>
+<p id="rd" class="muted" style="margin-top:14px"></p>
+</div>
+<details class="card" id="dSc"><summary>Skenario: bagaimana kalau penularan ditekan?</summary>
+<label for="SC">Laju penularan turun <b id="scv">0</b>% mulai awal prakiraan</label>
+<input id="SC" type="range" min="0" max="95" step="5" value="0">
+<p id="sd" class="muted"></p><p id="sn" class="muted"></p>
+<div class="row" style="margin-top:6px"><button class="sec" id="sa">Terapkan target ini</button></div>
+</details>
+<details class="card" id="dKonv"><summary>Fitness terbaik tiap generasi</summary>
+<canvas id="c2" style="height:190px" aria-label="Grafik fitness terbaik tiap generasi"></canvas>
+</details>
+<details class="card" id="dUnduh"><summary>Unduh hasil</summary>
+<div class="row" style="margin-top:0"><button class="sec" id="dl">Unduh CSV</button><button class="sec" id="cp">Salin hasil</button></div>
+<p id="dls" class="muted"></p>
+<textarea id="csvout" readonly style="margin-top:8px"></textarea>
+</details>
+<div class="row"><button class="sec" data-go="langkah">Lihat rumus dan langkah perhitungan</button></div>
+</div>
+</section>
+
+<section class="page" id="p-langkah">
+<h2 class="pt">Rumus dan langkah perhitungan</h2>
+<details class="card"><summary>Rumus</summary>
+<p><b>Model SIR</b> (dihitung tiap periode)</p>
+<code>baru = β · S · I / N
+sembuh = γ · I
+S baru = S − baru
+I baru = I + baru − sembuh</code>
+<p><b>RMSE</b> (galat model terhadap data), makin kecil makin baik</p>
+<code>RMSE = √( Σ (I − Data)² / n )</code>
+<p><b>Fitness</b>, makin besar makin baik</p>
+<code>f = 1 / RMSE</code>
+<p><b>Seleksi, crossover, mutasi</b></p>
+<code>Seleksi (acak)    : pasangan orang tua dipilih acak
+Seleksi (roulette): P_i = f_i / Σ f × 100%
+                    C_i = P_1 + P_2 + ... + P_i (kumulatif)
+                    putar roda dengan angka acak r (0 sampai 100),
+                    pilih kromosom pertama yang C_i ≥ r
+Crossover: anak = (orang tua 1 + orang tua 2) / 2
+Mutasi   : gen baru = gen + acak(−1..1) × 10% × rentang</code>
+<p><b>Populasi baru</b></p>
+<code>Gabungan = populasi awal + crossover + mutasi (3n)
+Populasi baru = n kromosom dengan fitness terbesar</code>
+</details>
+<div id="stepEmpty" class="empty">Belum ada perhitungan. Isi data lalu tekan Hitung hasil.<br><button data-go="data">Ke halaman Data</button></div>
+<div id="stepBox" hidden>
+<details class="card"><summary>Hitung fitness kromosom terbaik</summary><div id="fitBox"></div></details>
+<div class="card">
+<h2>Perhitungan per generasi</h2>
+<div class="nav2"><button class="sec" id="gp">‹</button><select id="gsel"></select><button class="sec" id="gnx">›</button></div>
+<div id="board"></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-eksperimen">
+<h2 class="pt">Eksperimen parameter</h2>
+<div class="card">
+<p class="muted" style="margin:0 0 10px">Mencoba 16 kombinasi (metode seleksi, n, Pc, Pm). Tiap kombinasi diulang 5 kali sebanyak N generasi. Makin besar fitness (1/RMSE), makin baik.</p>
+<button id="bx">Jalankan eksperimen</button>
+<div id="xo"></div>
+</div>
+</section>
+
+<section class="page" id="p-panduan">
+<h2 class="pt">Panduan</h2>
+<div class="card"><h2>Cara pemakaian</h2>
+<ol>
+<li>Dari menu, pilih kotak <b>Data</b>, lalu pilih penyakit. Data contoh langsung terisi.</li>
+<li>Tekan <b>Hitung hasil</b>.</li>
+<li>Lihat hasil dan prakiraan di halaman <b>Hasil</b>.</li>
+<li>Pilih kotak <b>Rumus dan langkah</b> untuk melihat perhitungan tiap generasi.</li>
+</ol></div>
+<div class="card"><h2>Arti istilah</h2>
+<ul>
+<li><b>β (laju penularan)</b>: seberapa cepat satu orang sakit menularkan ke orang sehat.</li>
+<li><b>γ (laju pemulihan)</b>: seberapa cepat orang sakit sembuh.</li>
+<li><b>RMSE</b>: seberapa jauh hasil model dari data (satuan kasus). Makin kecil makin baik.</li>
+<li><b>Fitness</b>: nilai kebaikan kromosom, f = 1 / RMSE. Makin besar makin baik.</li>
+<li><b>R0</b>: jumlah orang yang tertular dari satu penderita (β dibagi γ).</li>
+<li><b>n, Pc, Pm, N</b>: jumlah kromosom, peluang crossover, peluang mutasi, maksimum generasi.</li>
+</ul></div>
+</section>
+
+</main>
+</div>
+<div id="trans" role="status" aria-live="polite"><svg class="thx" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60.0 L6 66.8 L12 73.2 L18 79.2 L24 84.4 L30 88.6 L36 91.7 L42 93.5 L48 94.0 L54 93.1 L60 90.9 L66 87.5 L72 83.0 L78 77.5 L84 71.4 L90 64.8 L96 58.0 L102 51.3 L108 45.0 L114 39.2 L120 34.3 L126 30.4 L132 27.6 L138 26.2 L144 26.1 L150 27.4 L156 30.0 L162 33.7 L168 38.5 L174 44.2 L180 50.5 L186 57.2 L192 64.0 L198 70.6 L204 76.8 L210 82.3 L216 87.0 L222 90.6 L228 92.9 L234 94.0 L240 93.6 L246 92.0 L252 89.1 L258 85.0 L264 79.9 L270 74.0 L276 67.6 L282 60.8 L288 54.1 L294 47.5 L300 41.5 L306 36.2 L312 31.9 L318 28.6 L324 26.6 L330 26.0 L336 26.7 L342 28.7 L348 32.0 L354 36.4 L360 41.8 L366 47.8 L372 54.4 L378 61.1 L384 67.9 L390 74.3 L396 80.1 L402 85.2 L408 89.2 L414 92.1 L420 93.7 L426 93.9 L432 92.8 L438 90.4 L444 86.8 L450 82.1 L456 76.5 L462 70.3 L468 63.7 L474 56.9 L480 50.2 L486 43.9 L492 38.3 L498 33.5 L504 29.8 L510 27.3 L516 26.1 L522 26.2 L528 27.7 L534 30.5 L540 34.5 L546 39.4 L552 45.2 L558 51.6 L564 58.3 L570 65.1 L576 71.7 L582 77.8 L588 83.2 L594 87.7 L600 91.0 L606 93.2 L612 94.0 L618 93.5 L624 91.6 L630 88.4 L636 84.2 L642 78.9 L648 73.0 L654 66.5 L660 59.7 L666 53.0 L672 46.5 L678 40.6 L684 35.4 L690 31.2 L696 28.2 L702 26.4 L708 26.0 L714 27.0 L720 29.2 L726 32.7 L732 37.3 L738 42.7 L744 48.9 L750 55.5 L756 62.3 L762 69.0 L768 75.3 L774 81.0 L780 85.9 L786 89.8 L792 92.4 L798 93.8 L804 93.8 L810 92.5 L816 89.9 L822 86.1 L828 81.2 L834 75.5 L840 69.2 L846 62.5 L852 55.7 L858 49.1 L864 42.9 L870 37.4 L876 32.8 L882 29.3 L888 27.0 L894 26.0 L900 26.4" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M0 60.0 L6 53.2 L12 46.8 L18 40.8 L24 35.6 L30 31.4 L36 28.3 L42 26.5 L48 26.0 L54 26.9 L60 29.1 L66 32.5 L72 37.0 L78 42.5 L84 48.6 L90 55.2 L96 62.0 L102 68.7 L108 75.0 L114 80.8 L120 85.7 L126 89.6 L132 92.4 L138 93.8 L144 93.9 L150 92.6 L156 90.0 L162 86.3 L168 81.5 L174 75.8 L180 69.5 L186 62.8 L192 56.0 L198 49.4 L204 43.2 L210 37.7 L216 33.0 L222 29.4 L228 27.1 L234 26.0 L240 26.4 L246 28.0 L252 30.9 L258 35.0 L264 40.1 L270 46.0 L276 52.4 L282 59.2 L288 65.9 L294 72.5 L300 78.5 L306 83.8 L312 88.1 L318 91.4 L324 93.4 L330 94.0 L336 93.3 L342 91.3 L348 88.0 L354 83.6 L360 78.2 L366 72.2 L372 65.6 L378 58.9 L384 52.1 L390 45.7 L396 39.9 L402 34.8 L408 30.8 L414 27.9 L420 26.3 L426 26.1 L432 27.2 L438 29.6 L444 33.2 L450 37.9 L456 43.5 L462 49.7 L468 56.3 L474 63.1 L480 69.8 L486 76.1 L492 81.7 L498 86.5 L504 90.2 L510 92.7 L516 93.9 L522 93.8 L528 92.3 L534 89.5 L540 85.5 L546 80.6 L552 74.8 L558 68.4 L564 61.7 L570 54.9 L576 48.3 L582 42.2 L588 36.8 L594 32.3 L600 29.0 L606 26.8 L612 26.0 L618 26.5 L624 28.4 L630 31.6 L636 35.8 L642 41.1 L648 47.0 L654 53.5 L660 60.3 L666 67.0 L672 73.5 L678 79.4 L684 84.6 L690 88.8 L696 91.8 L702 93.6 L708 94.0 L714 93.0 L720 90.8 L726 87.3 L732 82.7 L738 77.3 L744 71.1 L750 64.5 L756 57.7 L762 51.0 L768 44.7 L774 39.0 L780 34.1 L786 30.2 L792 27.6 L798 26.2 L804 26.2 L810 27.5 L816 30.1 L822 33.9 L828 38.8 L834 44.5 L840 50.8 L846 57.5 L852 64.3 L858 70.9 L864 77.1 L870 82.6 L876 87.2 L882 90.7 L888 93.0 L894 94.0 L900 93.6" fill="none" stroke="#a78bfa" stroke-width="3"/></svg>
+<div class="tx"><div class="torb"><i class="r"></i><i class="r r2"></i><i class="r r3"></i><div class="orb"><i></i></div><div class="orb o2"><i></i></div><div class="core"><svg id="tIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></div></div>
+<div class="tname" id="tName"></div><div class="tsub"><span>Menyiapkan modul…</span><span>Memuat data tersimpan…</span><span>Hampir siap…</span></div><div class="tbar2"><i></i></div></div>
+<div class="tskip">Ketuk di mana saja untuk melewati</div></div>
+<div id="toast" role="status"></div>
+<script>
+
+const $=id=>document.getElementById(id);
+const dpu={hari:1,minggu:7,bulan:30,tahun:365};
+const DZ={
+covid:{n:"COVID-19",u:"hari",N:10000,I0:10,T:50,b:.3,g:.1,bb:[.02,1.5],gb:[.01,.8],vac:true,
+ note:"Contoh data ilustrasi: R0 sekitar 3, masa menular sekitar 10 hari.",
+ asal:"Disebabkan virus SARS-CoV-2. Pertama kali terdeteksi di Wuhan, China, akhir 2019. Asal-usul pastinya masih terus diteliti.",
+ akar:"Virus baru sehingga hampir semua orang belum punya kekebalan. Menular lewat percikan dan aerosol saat berdekatan, dan mobilitas orang yang tinggi mempercepat penyebarannya.",
+ solusi:["Masker, ventilasi, dan jaga jarak: menurunkan β (laju penularan).","Isolasi dan perawatan dini: menaikkan γ (laju pemulihan), karena orang sakit tidak menularkan lebih lama.","Vaksinasi: mengurangi jumlah orang yang rentan tertular."],
+ refs:[{t:"Model Berbasis SIR dalam Prediksi Awal Penyebaran COVID-19 di Daerah Istimewa Yogyakarta",a:"Adi-Kusumo, Susyanto, Endrayanto, Meliala",y:2020,j:"Jurnal Matematika Thales 2(1)",u:"https://doi.org/10.22146/jmt.55820",d:"Tabel 1, jumlah individu terinfeksi per hari, 1 sampai 24 April 2020 (sumber Gugus Tugas COVID-19 DIY). Satuan data: hari. Total populasi: lihat bagian metode jurnal."},
+ {t:"Prediksi puncak pandemi Covid-19 di Indonesia dengan model SIR",a:"Wahyudi, Palupi",y:2021,j:"Jurnal Teknologi dan Sistem Komputer 9(1)",u:"https://doi.org/10.14710/jtsiskom.2020.13877",d:"Data resmi pemerintah: kasus positif, meninggal, dan sembuh sampai 18 Juli 2020. Satuan data: hari."}]},
+flu:{n:"Flu musiman",u:"hari",N:10000,I0:10,T:60,b:.22,g:.16,bb:[.02,1.5],gb:[.01,.8],vac:true,
+ note:"Contoh data ilustrasi: R0 sekitar 1,4, masa menular 5 sampai 7 hari.",
+ asal:"Disebabkan virus influenza A dan B. Virusnya berubah sedikit tiap musim (antigenic drift), jadi kekebalan dari infeksi atau vaksin sebelumnya tidak selalu cukup.",
+ akar:"Menular lewat percikan batuk dan bersin, terutama di tempat ramai. Di daerah tropis, kasusnya sering naik pada musim hujan.",
+ solusi:["Vaksin flu tahunan: mengurangi jumlah orang yang rentan.","Cuci tangan dan masker: menurunkan β (laju penularan).","Istirahat di rumah saat sakit: menurunkan β dan mempercepat γ (laju pemulihan)."],
+ refs:[{t:"Epidemiological modeling of Influenza-Like Illness (ILI) transmission in Jakarta, Indonesia through cumulative generating operator on SLIR model",a:"Fauzi dkk.",y:2023,j:"Journal of Biosafety and Biosecurity 5(4)",u:"https://doi.org/10.1016/j.jobb.2023.10.001",d:"Kasus influenza-like illness (ILI) mingguan di Jakarta, 2016 sampai pertengahan 2022 (339 minggu). Satuan data: minggu. Ambil satu gelombang saja (misalnya satu musim), karena model SIR sederhana untuk satu puncak."}]},
+cacar:{n:"Cacar air",u:"hari",N:10000,I0:5,T:30,b:1,g:.14,bb:[.1,2],gb:[.02,.8],vac:true,
+ note:"Contoh data ilustrasi: R0 sekitar 7, masa menular sekitar 7 hari.",
+ asal:"Disebabkan varicella-zoster virus (VZV). Setelah sembuh, virus tetap berada di tubuh dan bisa muncul lagi sebagai cacar ular (herpes zoster).",
+ akar:"Sangat menular lewat udara dan cairan lepuh. Wabah sering terjadi di sekolah dan penitipan anak karena banyak anak belum divaksin atau belum pernah kena, dan ruang kelas padat.",
+ solusi:["Vaksinasi varisela: mengurangi jumlah anak yang rentan.","Isolasi anak yang sakit sampai lepuhnya kering: menaikkan γ (laju pemulihan).","Ventilasi dan kelas tidak terlalu padat: menurunkan β (laju penularan)."],
+ refs:[{t:"Deterministic SIR (Susceptible-Infected-Removed) models applied to varicella outbreaks",a:"Ospina Giraldo, Hincapie Palacio",y:2008,j:"Epidemiology and Infection 136(5)",u:"https://doi.org/10.1017/S0950268807009260",d:"Tabel 2 (populasi efektif, jumlah rentan awal, kasus) dan grafik enam wabah di sekolah dan penitipan anak di Medellin, Kolombia, 2001. Satuan data: minggu. Tiap wabah hanya 5 sampai 6 minggu, sedangkan aplikasi butuh minimal 10 angka, jadi gabungkan beberapa wabah atau tambahkan data sendiri."}]},
+campak:{n:"Campak",u:"hari",N:10000,I0:3,T:30,b:1.5,g:.12,bb:[.1,2.5],gb:[.02,.8],vac:true,
+ note:"Contoh data ilustrasi: R0 sekitar 12, salah satu penyakit paling menular.",
+ asal:"Disebabkan measles virus (paramyxovirus). Menular lewat udara dan bisa bertahan di ruangan beberapa waktu setelah penderita pergi.",
+ akar:"R0-nya sangat tinggi (sekitar 12 sampai 18), jadi cakupan imunisasi harus sangat tinggi. Wabah muncul saat cakupan turun, misalnya ketika pandemi COVID-19 mengganggu layanan imunisasi (2021 sampai 2022).",
+ solusi:["Imunisasi campak 2 dosis dengan cakupan tinggi: mengurangi jumlah orang rentan.","Isolasi penderita selama masa menular: menaikkan γ (laju pemulihan).","Kejar imunisasi anak yang terlewat saat pandemi."],
+ refs:[{t:"Pola Penyebaran Penyakit Campak dengan Model SVIR di DKI Jakarta Periode 2021-2022",a:"Muhammad, Gymnastiar, Aqilah",y:2025,j:"JMT (Jurnal Matematika dan Terapan) 7(2)",u:"https://doi.org/10.21009/jmt.7.2.5",d:"Data insiden kasus campak bulanan di DKI Jakarta, 2021 sampai 2022 (24 bulan). Satuan data: bulan. Pakai angka insiden sebagai jumlah kasus per periode. Jurnal menghaluskan data dengan regresi polinomial, kamu boleh memakai angka mentah."}]},
+tbc:{n:"TBC",u:"tahun",N:10000,I0:20,T:20,b:.35,g:.2,bb:[.02,1.5],gb:[.01,.8],vac:false,
+ note:"Contoh data ilustrasi: R0 sekitar 1,75. Satuan waktu tahun karena TBC berjalan lambat.",
+ asal:"Disebabkan bakteri Mycobacterium tuberculosis.",
+ akar:"Menular lewat udara dari penderita TBC paru yang aktif. Risikonya naik karena tinggal serumah lama, ventilasi buruk dan padat, gizi kurang, serta kasus terlambat ditemukan atau pengobatan tidak tuntas.",
+ solusi:["Temukan dan obati penderita sampai tuntas: menaikkan γ (laju pemulihan).","Ventilasi baik dan etika batuk: menurunkan β (laju penularan).","Periksa kontak erat penderita agar kasus baru cepat terdeteksi."],
+ refs:[{t:"Model SEIR dengan Pseudo-Recovery pada Kasus Tuberkulosis di Jawa Barat",a:"Nafisah, Adi",y:2024,j:"Jurnal Matematika UNAND 13(3)",u:"https://doi.org/10.25077/jmua.13.3.170-187.2024",d:"Jumlah penderita TBC di Jawa Barat per tahun, 2011 sampai 2022 (Dinas Kesehatan Provinsi Jawa Barat), 12 titik. Satuan data: tahun."}]},
+hiv:{n:"HIV",u:"tahun",N:10000,I0:20,T:15,b:.5,g:.2,bb:[.02,1.5],gb:[.01,.8],vac:false,
+ note:"Contoh data ilustrasi: R0 sekitar 2,5. HIV tidak sembuh total, jadi di model ini γ dianggap laju keluar dari kelompok menular (terapi ARV atau kematian).",
+ asal:"Disebabkan human immunodeficiency virus (HIV). Para peneliti menyimpulkan virus ini berpindah ke manusia dari simpanse (virus SIV) di Afrika Tengah pada awal abad ke-20.",
+ akar:"Menular lewat darah, hubungan seksual tanpa pengaman, jarum suntik bergantian, dan dari ibu ke anak. Banyak orang tidak tahu status HIV-nya sehingga tanpa sadar menularkan.",
+ solusi:["Tes dan skrining agar orang tahu statusnya: menaikkan γ (lebih cepat diobati).","Terapi ARV: menekan jumlah virus sehingga penularan berkurang.","Kondom, PrEP, dan jarum steril: menurunkan β (laju penularan).","Mencegah penularan dari ibu ke anak."],
+ refs:[{t:"Insights into HIV/AIDS transmission dynamics and control in Indonesia: A mathematical modelling study",a:"Abidemi dkk.",y:2025,j:"Partial Differential Equations in Applied Mathematics 11",u:"https://doi.org/10.1016/j.padiff.2025.101185",d:"Kasus AIDS baru per tahun di Indonesia, 2010 sampai 2022 (data Kemenkes yang dipakai jurnal). Satuan data: tahun."},
+ {t:"Model Peramalan Jumlah Kasus Penderita HIV/AIDS di Indonesia dengan Exponential Linear",a:"Pratignyo, Sofiyat",y:2023,j:"Matematika Sains 1(2)",u:"https://uia.e-journal.id/matematika/article/download/3291/1629",d:"Tabel 2.1, data penderita AIDS, HIV, dan kematian karena AIDS di Indonesia per tahun, 1987 sampai 2022. Satuan data: tahun."}]},
+dbd:{n:"Demam berdarah (DBD)",u:"minggu",N:10000,I0:5,T:20,b:1.7,g:.75,bb:[.1,4],gb:[.05,.95],vac:false,
+ note:"Contoh data ilustrasi per minggu: R0 sekitar 2. Nyamuk digabung ke dalam β, jadi model SIR dipakai sebagai pendekatan sederhana.",
+ asal:"Disebabkan virus dengue (empat serotipe: DEN-1 sampai DEN-4) yang ditularkan lewat gigitan nyamuk Aedes aegypti dan Aedes albopictus.",
+ akar:"Nyamuk berkembang biak di genangan air bersih seperti bak mandi, vas, ban bekas, dan tempat penampungan air, terutama saat musim hujan di permukiman padat. Kekebalan setelah sembuh hanya untuk satu serotipe, jadi orang masih bisa terinfeksi serotipe lain.",
+ solusi:["Pemberantasan sarang nyamuk (menguras, menutup, dan mendaur ulang tempat air): menurunkan β (laju penularan).","Melindungi penderita dari gigitan nyamuk (kelambu, kamar berkasa, lotion antinyamuk): menurunkan β karena nyamuk tidak lagi membawa virus ke orang lain.","Pemantauan jentik dan penyemprotan di sekitar kasus: menurunkan β.","Penanganan dini dan cukup cairan: menjaga penderita tetap aman selama sakit."],
+ refs:[{t:"Estimasi Parameter Model SIR dengan Algoritma Genetik",a:"Darmawati, Nur, Nur",y:2019,j:"Journal of Mathematics: Theory and Applications (JOMTA) 1(2)",u:"https://ojs.unsulbar.ac.id/index.php/Mathematics/article/download/696/387",d:"Tabel 1: kasus DBD mingguan di New Caledonia, 2018 sampai 2019 (WHO). Satuan data: minggu. Jurnal ini memakai GA untuk model SIR, jadi paling dekat dengan metode aplikasi ini."}]},
+malaria:{n:"Malaria",u:"bulan",N:10000,I0:20,T:24,b:.9,g:.5,bb:[.05,2.5],gb:[.05,.95],vac:false,
+ note:"Contoh data ilustrasi per bulan: R0 sekitar 1,8. Nyamuk digabung ke dalam β.",
+ asal:"Disebabkan parasit Plasmodium (misalnya P. falciparum dan P. vivax) yang ditularkan lewat gigitan nyamuk Anopheles betina.",
+ akar:"Nyamuk Anopheles berkembang biak di genangan air, rawa, dan sawah, terutama di daerah tropis seperti wilayah timur Indonesia. Penularan bertahan karena ada penderita tanpa gejala, diagnosis atau pengobatan yang terlambat, dan perpindahan penduduk dari daerah endemis.",
+ solusi:["Kelambu berinsektisida dan repelan: menurunkan β (laju penularan).","Pengobatan sampai tuntas setelah pemeriksaan darah: menaikkan γ (laju pemulihan).","Pengendalian jentik dan penyemprotan dinding di daerah endemis: menurunkan β.","Pemeriksaan dan pengobatan pendatang dari daerah endemis agar parasit tidak terbawa."],
+ refs:[{t:"Kestabilan model penularan penyakit malaria di Indonesia",a:"Tim penulis (lihat tautan)",j:"Delta-Pi: Jurnal Matematika dan Pendidikan Matematika 12(2)",u:"https://doi.org/10.33387/dpi.v12i2.6767",d:"Data kasus malaria di Indonesia dari Kemenkes (415.140 kasus pada 2022). Periksa tabel angkanya di jurnal. Satuan data: tahun, jadi ubah Satuan data ke Tahun."},
+ {t:"The Effect of Susceptible Immigrants in a System Dynamic on the Spread of Malaria in Indonesia",a:"Tim penulis (lihat tautan)",y:2022,j:"JTAM (Jurnal Teori dan Aplikasi Matematika)",u:"https://doaj.org/article/50d4333043554947b6aa1ba06841450d",d:"Model SIR-SI dengan data kasus malaria di Indonesia. Periksa tabel datanya di jurnal."}]},
+gonore:{n:"Gonore",u:"bulan",N:10000,I0:20,T:36,b:.5,g:.3,bb:[.05,1.5],gb:[.05,.8],vac:false,
+ note:"Contoh data ilustrasi per bulan: R0 sekitar 1,7. Gonore tidak memberi kekebalan tetap, jadi di dunia nyata orang bisa terinfeksi berulang.",
+ asal:"Disebabkan bakteri Neisseria gonorrhoeae.",
+ akar:"Menular lewat hubungan seksual tanpa pengaman dan dari ibu ke bayi saat lahir. Banyak penderita tidak bergejala sehingga tidak berobat dan tanpa sadar menularkan. Kekebalan setelah sembuh tidak bertahan, dan bakteri makin sering kebal terhadap antibiotik.",
+ solusi:["Kondom dan pembatasan pasangan berisiko: menurunkan β (laju penularan).","Skrining rutin dan pengobatan penderita beserta pasangannya: menaikkan γ (laju pemulihan).","Edukasi kesehatan seksual dan pemeriksaan berkala pada kelompok berisiko.","Pengobatan sesuai pedoman supaya bakteri tidak makin resisten."],
+ refs:[{t:"Gonorrhea Transmission Dynamics and Control",a:"Hethcote, Yorke",y:1984,j:"Lecture Notes in Biomathematics 56 (Springer)",u:"https://biotech.law.lsu.edu/cphl/Models/gon/index.htm",d:"Model dasar penularan gonore (bab 2) beserta arti parameternya. Ini acuan model, bukan tabel kasus."},
+ {t:"Development and comparison of predictive models for sexually transmitted diseases: AIDS, gonorrhea, and syphilis in China, 2011-2021",a:"Tim penulis (lihat tautan)",j:"PubMed Central (PMC9450018)",u:"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9450018/",d:"Kasus baru gonore dan sifilis bulanan di Tiongkok, 2011 sampai 2021 (Chinese CDC). Satuan data: bulan. Cocok sebagai contoh data runtun waktu bulanan."}]},
+sifilis:{n:"Sifilis",u:"tahun",N:10000,I0:20,T:15,b:1,g:.6,bb:[.05,2],gb:[.05,.95],vac:false,
+ note:"Contoh data ilustrasi per tahun: R0 sekitar 1,7.",
+ asal:"Disebabkan bakteri Treponema pallidum yang berbentuk spiral.",
+ akar:"Menular lewat hubungan seksual dan dari ibu hamil ke janin. Gejala awal berupa luka yang tidak nyeri sering tidak disadari, sehingga penderita terlambat berobat. Jurnal acuan mencatat kasus di Indonesia naik sekitar 70 persen pada 2018 sampai 2022.",
+ solusi:["Memperbanyak pengobatan antibiotik (benzatin penisilin): menaikkan γ (laju pemulihan). Jurnal acuan menyimulasikan pengobatan 90 sampai 100 persen penderita.","Mengurangi kontak dengan penderita dan memakai kondom: menurunkan β (laju penularan).","Skrining ibu hamil agar sifilis tidak menular ke bayi.","Pemeriksaan dan pengobatan pasangan penderita."],
+ refs:[{t:"Model Susceptible Infected Treatment Recovered Susceptible dan Aplikasinya pada Data Sifilis di Indonesia",a:"Widyaningsih, Cahyaningrum, Sutanto",y:2026,j:"Limits: Journal of Mathematics and Its Applications 23(1)",u:"https://doi.org/10.12962/limits.v23i1.4446",d:"Data kasus baru sifilis di Indonesia per tahun dari Kemenkes (2018: 12.484 kasus, 2019: 17.650 kasus, 2022: 20.783 kasus), data tahunan 2016 sampai 2022. Satuan data: tahun. Ambil angka lengkapnya dari tabel jurnal."},
+ {t:"Development and comparison of predictive models for sexually transmitted diseases: AIDS, gonorrhea, and syphilis in China, 2011-2021",a:"Tim penulis (lihat tautan)",j:"PubMed Central (PMC9450018)",u:"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9450018/",d:"Kasus baru sifilis bulanan di Tiongkok, 2011 sampai 2021. Satuan data: bulan."}]}
+};
+let BMIN=.02,BMAX=1.5,GMIN=.01,GMAX=.8,U="hari",pop=[],gen=0,best=null,hist=[],D=[],DA=[],N=1;
+const FIT=e=>1/(1+e);
+const gauss=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.7;
+const fmt=v=>v>=1000?(v/1000).toFixed(1)+"k":Math.round(v);
+function sim(b,g,N,I0,days){let S=N-I0,I=I0;const o=[I];for(let t=1;t<days;t++){const n=b*S*I/N,r=g*I;S-=n;I+=n-r;o.push(I);}return o}
+function rmse(b,g,N,d){const s=sim(b,g,N,d[0],d.length);let e=0;for(let i=0;i<d.length;i++){const x=s[i]-d[i];e+=x*x}return Math.sqrt(e/d.length)}
+function wheel(f){let r=Math.random();for(let i=0;i<f.length;i++){r-=f[i];if(r<=0)return i}return f.length-1}
+function tbl(h,r,hl){return '<div class="sc"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.map((y,i)=>'<tr'+(hl&&hl.has(i)?' class="hl"':'')+'>'+y.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+
+const sel=$('dz');
+sel.innerHTML=Object.keys(DZ).map(k=>'<option value="'+k+'">'+DZ[k].n+'</option>').join('');
+const pz=()=>DZ[sel.value]||DZ.covid;
+function bounds(){const p=pz();BMIN=p.bb[0];BMAX=p.bb[1];GMIN=p.gb[0];GMAX=p.gb[1];U=$('DU').value}
+function parse(){const t=$('data').value.trim();return t?t.split(/[\s,;]+/).map(Number).filter(v=>isFinite(v)&&v>=0):[]}
+function reset(){pop=[];gen=0;best=null;hist=[];logs=[];$('hasilIsi').hidden=true;$('hasilKosong').hidden=false;$('stHasil').hidden=true;fillSel()}
+function makeData(){const p=pz(),n=+$('N').value||p.N;$('data').value=sim(p.b,p.g,n,p.I0,p.T).map(v=>Math.max(0,Math.round(v*(1+gauss()*.04)))).join(', ');reset()}
+$('gen').onclick=makeData;
+const MS=864e5;
+const pd=v=>v?new Date(v+'T00:00:00'):new Date();
+const addD=(d,n)=>new Date(d.getTime()+n*MS);
+const fd=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function hz(){const d=Math.max(1,Math.round((pd($('D1').value)-pd($('D0').value))/MS)),h=Math.min(3650,Math.max(1,Math.ceil(d/dpu[$('DU').value])));$('hn').textContent='Prakiraan '+d+' hari ke depan, sekitar '+h+' periode ('+$('DU').value+'). Tanggal bisa digeser di kalender.';return h}
+function showInfo(){
+  const p=DZ[sel.value],o=$('info');$('ptitle').textContent=p?p.n:'';
+  const GA='<div class="ref"><b>Acuan metode (GA untuk model SIR):</b> Darmawati, Nur, Nur (2019). Estimasi Parameter Model SIR dengan Algoritma Genetik. Journal of Mathematics: Theory and Applications 1(2). <a href="https://ojs.unsulbar.ac.id/index.php/Mathematics/article/download/696/387" target="_blank" rel="noopener">Buka jurnal</a><small>Memakai data mingguan demam berdarah dan algoritma genetika, sama dengan pendekatan aplikasi ini.</small></div>';
+  if(!p){o.innerHTML='<details id="dJurnal"><summary>Jurnal acuan metode</summary>'+GA+'</details>';return}
+  o.innerHTML='<details><summary>Awal mula dan akar masalah</summary><p><b>Penyebab:</b> '+p.asal+'</p><p><b>Akar masalah:</b> '+p.akar+'</p></details>'+
+  '<details><summary>Solusi dan kaitannya dengan perhitungan</summary><ul>'+p.solusi.map(x=>'<li>'+x+'</li>').join('')+'</ul><p>Coba solusi ini di halaman <b>Hasil</b>, bagian <b>Skenario</b>.</p></details>'+
+  '<details id="dJurnal"><summary>Jurnal acuan dan data yang diinput</summary>'+p.refs.map(r=>'<div class="ref"><b>'+r.t+'</b><small>'+r.a+(r.y?' ('+r.y+')':'')+'. '+r.j+'. Tautan: <a href="'+r.u+'" target="_blank" rel="noopener">'+r.u.replace('https://','')+'</a></small><small><b>Data yang diambil:</b> '+r.d+'</small></div>').join('')+'<p>Cara pakai: buka jurnal, salin angka datanya, tempel di halaman <b>Data</b>, lalu atur total populasi, satuan data, dan tanggal data terakhir.</p>'+GA+'</details>';
+}
+sel.onchange=(ev,keep)=>{
+  const p=pz();
+  if(sel.value==='own'){$('dnote').textContent="Tempel data kasus aktifmu sendiri, atau unggah CSV. Atur satuan data dan tanggal di bawah."}
+  else{$('dnote').textContent=p.note;if(!keep){$('N').value=p.N;$('DU').value=p.u;makeData();$('D1').value=iso(addD(pd($('D0').value),Math.round(p.T*.6*dpu[p.u])))}}
+  showInfo();if(!keep)reset();hz();
+};
+$('data').oninput=reset;
+
+function ctx(){
+  DA=parse();
+  if(DA.length<10){$('gn').textContent='Isi data dulu: minimal 10 angka kasus aktif.';return false}
+  const tr=Math.min(100,Math.max(50,num('TR',100)));
+  D=DA.slice(0,Math.min(DA.length,Math.max(10,Math.round(DA.length*tr/100))));
+  N=Math.max(+$('N').value||10000,Math.max(...DA)+1);bounds();return true;
+}
+const mk=(b,g)=>({b,g,e:rmse(b,g,N,D)});
+const num=(id,d)=>{const v=$(id).value;return v===''||!isFinite(+v)?d:+v};
+const HD=['No','β (laju penularan)','γ (laju pemulihan)','Fitness (1/RMSE)','RMSE'];
+const fit4=e=>(1/Math.max(e,1e-12)).toPrecision(4);
+function rows(a,m){return a.map((p,i)=>[i+1,p.b.toFixed(3)+(m&&m[i]&&m[i][0]?' *':''),p.g.toFixed(3)+(m&&m[i]&&m[i][1]?' *':''),fit4(p.e),p.e.toFixed(2)])}
+function upd(a){a.forEach(p=>{if(!best||p.e<best.e)best=p});hist.push(best.e)}
+
+let logs=[];
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+document.querySelectorAll('#hasilIsi details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&best)result()}));
+
+let selMode='acak';
+function wts(a){const w=a.map(p=>1/Math.max(p.e,1e-12)),t=w.reduce((x,y)=>x+y,0);return w.map(v=>v/t)}
+function spin(pr){const r=Math.random();let acc=0;for(let i=0;i<pr.length;i++){acc+=pr[i];if(r<=acc)return[i,r]}return[pr.length-1,r]}
+function selHTML(o){
+  if(!o.mode)return '<p><b>2. Seleksi (acak).</b> Pasangan orang tua dipilih acak (angka = nomor kromosom).</p>'+tbl(['Pasangan ke-','Kromosom 1','Kromosom 2'],o.pr.map((q,i)=>[i+1,q[0]+1,q[1]+1]));
+  let cum=0;const rw=o.prob.map((v,i)=>{cum+=v;const f=o.old[i].e;return[i+1,f.toFixed(2),fit4(f),(v*100).toFixed(2)+'%',(cum*100).toFixed(2)+'%']});
+  return '<p><b>2. Seleksi (roulette wheel).</b> Fitness f = 1/RMSE. Peluang P_i = f_i / \u03a3f \u00d7 100%. Kumulatif C_i = P_1 + ... + P_i. Angka acak r (0 sampai 100) memilih kromosom pertama yang C_i \u2265 r.</p>'+tbl(['Kromosom','RMSE','Fitness (f)','P (%)','C (%)'],rw)+tbl(['Pasangan ke-','r1','Kromosom 1','r2','Kromosom 2'],o.pr.map((q,i)=>[i+1,(o.rr[i][0]*100).toFixed(2),q[0]+1,(o.rr[i][1]*100).toFixed(2),q[1]+1]));
+}
+function nextGen(){
+  const old=pop,n=old.length,pc=num('PC',1),pm=num('PM',1),cl=(v,a,z)=>Math.min(z,Math.max(a,v));
+  const rwh=selMode==='roulette',pb=rwh?wts(old):null,rr=[];
+  const pr=old.map(()=>{let a,b,ra=0,rb=0;
+    if(rwh){[a,ra]=spin(pb);let t=0;do{[b,rb]=spin(pb);t++}while(b===a&&t<40);if(b===a)b=(a+1)%n}
+    else{a=Math.random()*n|0;b=Math.random()*n|0;while(b===a)b=Math.random()*n|0}
+    rr.push([ra,rb]);return[a,b]});
+  const ch=pr.map(q=>{const A=old[q[0]],B=old[q[1]];return Math.random()<pc?[(A.b+B.b)/2,(A.g+B.g)/2]:[A.b,A.g]});
+  const c1=ch.map(c=>mk(c[0],c[1])),gm=[];
+  const mu=ch.map((c,k)=>{const x=c.slice();gm[k]=[0,0];[0,1].forEach(g=>{if(Math.random()<pm){const lo=g?GMIN:BMIN,hi=g?GMAX:BMAX;x[g]=cl(x[g]+(Math.random()*2-1)*(hi-lo)*.1,lo,hi);gm[k][g]=1}});return x});
+  const m1=mu.map(c=>mk(c[0],c[1])),all=old.concat(c1,m1);
+  const top=all.map((p,i)=>({p,i})).sort((a,b)=>a.p.e-b.p.e).slice(0,n);
+  pop=top.map(t=>t.p);gen++;upd(pop);
+  return {old,pr,c1,m1,gm,all,pick:new Set(top.map(t=>t.i)),np:pop.slice(),bestE:best.e,mode:rwh,prob:pb,rr};
+}
+function compute(){
+  if(!ctx())return;
+  const n=Math.min(10,Math.max(3,num('P',5))),R=(a,z)=>a+Math.random()*(z-a),K=Math.min(200,Math.max(1,num('NG',30)));
+  pop=Array.from({length:n},()=>mk(R(BMIN,BMAX),R(GMIN,GMAX)));
+  gen=1;best=null;hist=[];logs=[];upd(pop);
+  for(let i=0;i<K;i++)logs.push(nextGen());
+  $('gn').textContent='';$('hasilIsi').hidden=false;$('hasilKosong').hidden=true;$('stHasil').hidden=false;saveSoon();
+  show('hasil');fillSel();
+}
+function fillSel(){
+  const s=$('gsel');
+  s.innerHTML=logs.map((o,i)=>'<option value="'+i+'">Generasi '+(i+1)+' ke '+(i+2)+'</option>').join('');
+  $('stepEmpty').hidden=logs.length>0;$('stepBox').hidden=!logs.length;
+  if(logs.length){renderStep(0);renderFit()}else{$('fitBox').innerHTML='';$('board').innerHTML=''}
+}
+function renderStep(k){
+  const o=logs[k],n=o.old.length,pc=num('PC',1),pm=num('PM',1),A=o.old[o.pr[0][0]],B=o.old[o.pr[0][1]],mid=(A.b+B.b)/2;
+  const ex=Math.abs(o.c1[0].b-mid)<1e-9?' Contoh β anak 1 = ('+A.b.toFixed(3)+' + '+B.b.toFixed(3)+') / 2 = '+mid.toFixed(3)+'.':' Pada pasangan 1 tidak terjadi crossover, anak menyalin kromosom 1.';
+  const Z=Array.from({length:2*n},()=>[0,0]);
+  $('gsel').value=k;
+  $('board').innerHTML=
+  '<p><b>1. Populasi awal (generasi '+(k+1)+')</b></p>'+tbl(HD,rows(o.old))+
+  selHTML(o)+
+  '<p><b>3. Crossover</b> (Pc = '+pc+'). Anak = rata-rata dua orang tua.'+ex+'</p>'+tbl(HD,rows(o.c1))+
+  '<p><b>4. Mutasi</b> (Pm = '+pm+'). Gen yang berubah ditandai *.</p>'+tbl(HD,rows(o.m1,o.gm))+
+  '<p><b>5. Gabungan.</b> '+(3*n)+' kromosom. Baris kuning = '+n+' dengan fitness terbesar.</p>'+tbl(HD,rows(o.all,Z.concat(o.gm)),o.pick)+
+  '<p><b>6. Populasi baru (generasi '+(k+2)+').</b> Fitness terbaik sejauh ini: <b>'+fit4(o.bestE)+'</b> (RMSE '+o.bestE.toFixed(2)+').</p>'+tbl(HD,rows(o.np));
+}
+function renderFit(){
+  let S=N-D[0],I=D[0],e=0;const r=[[0,S.toFixed(1),I.toFixed(1),D[0],'0.0']];
+  for(let t=1;t<D.length;t++){const nb=best.b*S*I/N,sm=best.g*I;S-=nb;I+=nb-sm;const d=(I-D[t])**2;e+=d;r.push([t,S.toFixed(1),I.toFixed(1),D[t],d.toFixed(1)])}
+  $('fitBox').innerHTML='<p>Kromosom terbaik: β = '+best.b.toFixed(4)+', γ = '+best.g.toFixed(4)+', N = '+N+'.</p><div class="fitwrap">'+tbl(['t','S','I model','Data','(I − Data)²'],r)+'</div><p>RMSE = √('+e.toFixed(1)+' / '+D.length+') = <b>'+Math.sqrt(e/D.length).toFixed(2)+'</b></p><p>Fitness = 1 / RMSE = <b>'+fit4(Math.sqrt(e/D.length))+'</b></p>';
+}
+$('bh').onclick=compute;
+$('gsel').onchange=()=>renderStep(+$('gsel').value);
+$('gp').onclick=()=>{const v=+$('gsel').value;if(v>0)renderStep(v-1)};
+$('gnx').onclick=()=>{const v=+$('gsel').value;if(v<logs.length-1)renderStep(v+1)};
+
+function draw(cv,series,opt){
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+  let mx=0,n=opt.n||0;
+  series.forEach(s=>{n=Math.max(n,s.x0+s.d.length);s.d.forEach(v=>{if(v>mx)mx=v})});
+  mx=(mx*1.08)||1;
+  const L=44,R=10,T=10,B=24,pw=w-L-R,ph=h-T-B,X=i=>L+pw*i/Math.max(1,n-1),Y=v=>T+ph*(1-v/mx);
+  c.font="11px system-ui,sans-serif";c.fillStyle=col('--mu');c.strokeStyle=col('--bd');c.lineWidth=1;
+  for(let k=0;k<=4;k++){const v=mx*k/4,y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.textAlign="right";c.fillText(opt.fmt(v),L-6,y+4)}
+  c.textAlign="center";const st=Math.max(1,Math.ceil(n/(w<520?4:7)));
+  for(let i=0;i<n;i+=st)c.fillText(opt.lab?opt.lab(i):i+(opt.xo||0),X(i),h-8);
+  if(opt.split!=null){c.save();c.setLineDash([4,4]);c.strokeStyle=col('--mu');c.beginPath();c.moveTo(X(opt.split),T);c.lineTo(X(opt.split),T+ph);c.stroke();c.restore()}
+  series.forEach(s=>{
+    const k=col(s.c);
+    if(s.dots){c.fillStyle=k;s.d.forEach((v,i)=>{c.beginPath();c.arc(X(s.x0+i),Y(v),2.6,0,7);c.fill()})}
+    else{c.strokeStyle=k;c.lineWidth=2.2;c.setLineDash(s.dash?[6,4]:[]);c.beginPath();s.d.forEach((v,i)=>{const x=X(s.x0+i),y=Y(v);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
+  });
+}
+function sim2(b,g,N,I0,days,t0,f){let S=N-I0,I=I0;const o=[I];for(let t=1;t<days;t++){const bb=t>t0?b*f:b,n=bb*S*I/N,r=g*I;S-=n;I+=n-r;o.push(I)}return o}
+function quickGA(n,pc,pm,K,rw){
+  const R=(a,z)=>a+Math.random()*(z-a),cl=(v,a,z)=>Math.min(z,Math.max(a,v));
+  let p=Array.from({length:n},()=>mk(R(BMIN,BMAX),R(GMIN,GMAX)));
+  for(let k=0;k<K;k++){
+    const pb=rw?wts(p):null,pk=()=>rw?p[spin(pb)[0]]:p[Math.random()*n|0];
+    const ch=p.map(()=>{const a=pk(),b=pk();return Math.random()<pc?[(a.b+b.b)/2,(a.g+b.g)/2]:[a.b,a.g]});
+    const mu=ch.map(c=>c.map((v,g)=>{if(Math.random()<pm){const lo=g?GMIN:BMIN,hi=g?GMAX:BMAX;return cl(v+(Math.random()*2-1)*(hi-lo)*.1,lo,hi)}return v}));
+    p=p.concat(ch.map(c=>mk(c[0],c[1])),mu.map(c=>mk(c[0],c[1]))).sort((a,b)=>a.e-b.e).slice(0,n);
+  }
+  return p[0].e;
+}
+function result(){
+  $('hasilIsi').hidden=false;$('hasilKosong').hidden=true;
+  const H=hz();
+  const L=DA.length,full=sim(best.b,best.g,N,D[0],L+H),pp=num('SC',0)/100,ts=D.length<L;
+  const scn=pp>0?sim2(best.b,best.g,N,D[0],L+H,L-1,1-pp):null;
+  const base=pd($('D0').value),dt=i=>addD(base,(i-(L-1))*dpu[U]);
+  const lab=i=>{const d=dt(i);return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+String(d.getFullYear()).slice(2)};
+  const ser=[{d:DA,x0:0,c:'--mu',dots:true},{d:full.slice(0,D.length),x0:0,c:'--ac'},{d:full.slice(D.length-1),x0:D.length-1,c:'--fc'}];
+  if(scn)ser.push({d:scn.slice(L-1),x0:L-1,c:'--ok',dash:true});
+  draw($('c1'),ser,{n:full.length,split:D.length-1,fmt:fmt,lab:lab});
+  draw($('c2'),[{d:hist.map(e=>1/Math.max(e,1e-12)),x0:0,c:'--ok'}],{n:Math.max(2,hist.length),xo:1,fmt:v=>v.toPrecision(2)});
+  const r0=best.b/best.g;
+  $('rb').textContent=best.b.toFixed(3);$('rg').textContent=best.g.toFixed(3);$('r0').textContent=r0.toFixed(2);
+  $('rf').textContent=fit4(best.e);$('re').textContent=best.e.toFixed(2);
+  let pk=0,pi=0;full.forEach((v,i)=>{if(v>pk){pk=v;pi=i}});
+  $('rp').textContent=fmt(pk);$('rpl').textContent='Puncak prakiraan, '+fd(dt(pi));
+  $('ax').textContent="Sumbu waktu: tanggal (1 titik = 1 "+U+")";
+  let tx='';
+  $('rtw').style.display=ts?'':'none';
+  if(ts){let e=0;for(let i=D.length;i<L;i++){const x=full[i]-DA[i];e+=x*x}const te=Math.sqrt(e/(L-D.length));$('rt').textContent=te.toFixed(1);tx=' Uji akurasi: GA hanya melihat '+D.length+' data pertama, lalu prakiraannya dicocokkan dengan '+(L-D.length)+' data sisanya. Galat data uji sekitar '+te.toFixed(1)+' kasus (makin kecil makin akurat).'}
+  $('rd').textContent="Artinya: pada generasi "+gen+", individu terbaik menunjukkan satu orang sakit menularkan ke sekitar "+r0.toFixed(1)+" orang, jadi wabah "+(r0>1?"membesar dulu sebelum mereda.":"cenderung mereda.")+" Puncak kasus diperkirakan sekitar "+fmt(pk)+" kasus pada "+fd(dt(pi))+". Model meleset rata-rata sekitar "+best.e.toFixed(1)+" kasus dari data."+tx+" Jalankan lebih banyak generasi agar hasilnya makin cocok.";
+  $('scv').textContent=Math.round(pp*100);$('sl').style.display=scn?'':'none';
+  let sd='Geser slider untuk mencoba. Misalnya 30% berarti vaksinasi atau pembatasan sosial menurunkan penularan 30% mulai awal prakiraan.';
+  if(scn){const a=Math.max(...full.slice(L-1)),b=Math.max(...scn.slice(L-1)),re=r0*(1-pp);sd='Dengan penurunan '+Math.round(pp*100)+'%, R0 efektif menjadi '+re.toFixed(2)+(re<1?' (di bawah 1, wabah mereda)':' (masih di atas 1)')+'. Kasus tertinggi dalam masa prakiraan turun dari sekitar '+fmt(a)+' menjadi '+fmt(b)+(a>0?' ('+Math.round((1-b/a)*100)+'% lebih rendah)':'')+'.'}
+  $('sd').textContent=sd;
+  const need=r0>1?1-1/r0:0,pc=Math.ceil(need*100),dn=DZ[sel.value];
+  $('sn').textContent=r0>1?'Solusi yang dihitung: agar wabah mereda (R0 efektif di bawah 1), penularan harus turun minimal '+pc+'% (rumus 1 - 1/R0).'+(dn&&dn.vac?' Lewat vaksinasi, itu setara kekebalan minimal sekitar '+pc+'% populasi (dengan asumsi vaksin 100% efektif).':''):'R0 sudah 1 atau kurang, jadi wabah cenderung mereda tanpa intervensi tambahan.';
+  const csv=['Penyakit,'+(dn?dn.n:'Data sendiri'),'β (laju penularan),'+best.b.toFixed(4),'γ (laju pemulihan),'+best.g.toFixed(4),'R0,'+r0.toFixed(3),'RMSE terbaik,'+best.e.toFixed(3),'Fitness terbaik (1/RMSE),'+fit4(best.e),'Generasi,'+gen,'','Generasi,RMSE terbaik,Fitness terbaik (1/RMSE)'].concat(hist.map((v,i)=>(i+1)+','+v.toFixed(3)+','+fit4(v)),['','Periode,Tanggal,Data,Model,Skenario']);
+  for(let i=0;i<full.length;i++)csv.push((i+1)+','+iso(dt(i))+','+(i<L?DA[i]:'')+','+full[i].toFixed(2)+','+(scn&&i>=L-1?scn[i].toFixed(2):''));
+  $('csvout').value=csv.join('\n');
+}
+$('sa').onclick=()=>{if(!best)return;const r0=best.b/best.g;$('SC').value=Math.min(95,Math.ceil(Math.max(0,1-1/r0)*20)*5);result()};
+['D0','D1','DU'].forEach(id=>{$(id).onchange=()=>{hz();if(best)result()}});
+$('SC').oninput=()=>{if(best)result()};
+$('dl').onclick=()=>{if(!best)return;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('csvout').value],{type:'text/csv'}));a.download='hasil-prediksi-ga.csv';a.click();$('dls').textContent='Jika file tidak terunduh (misalnya di halaman terbit), pakai Salin hasil atau buka file HTML-nya langsung di browser.'}catch(e){$('dls').textContent='Unduhan tidak didukung di sini. Pakai Salin hasil.'}};
+$('cp').onclick=()=>{if(!best)return;const t=$('csvout');t.select();try{navigator.clipboard.writeText(t.value);$('dls').textContent='Hasil disalin. Tempel ke Excel atau Word.'}catch(e){$('dls').textContent='Blok teks di "Lihat isi CSV" lalu salin manual.'}};
+$('bx').onclick=()=>{
+  if(!ctx()){$('xo').innerHTML='<p>Isi data dulu (minimal 10 angka kasus aktif).</p>';return}
+  const K=Math.min(200,Math.max(1,num('NG',30))),out=[];
+  [0,1].forEach(rw=>[5,10].forEach(n=>[.5,1].forEach(pc=>[.2,1].forEach(pm=>{const v=[];for(let i=0;i<5;i++)v.push(1/Math.max(quickGA(n,pc,pm,K,rw),1e-12));out.push({rw,n,pc,pm,mean:v.reduce((a,b)=>a+b,0)/5,max:Math.max(...v)})}))));
+  out.sort((a,b)=>b.mean-a.mean);const t=out[0];
+  $('xo').innerHTML=tbl(['Peringkat','Seleksi','n','Pc','Pm','Fitness rata-rata (1/RMSE)','Fitness terbaik'],out.map((o,i)=>[i+1,o.rw?'Roulette wheel':'Acak',o.n,o.pc,o.pm,o.mean.toPrecision(4),o.max.toPrecision(4)]),new Set([0]))+'<p>Baris kuning (seleksi '+(t.rw?'roulette wheel':'acak')+', n = '+t.n+', Pc = '+t.pc+', Pm = '+t.pm+') memberi fitness rata-rata paling besar untuk data ini setelah '+K+' generasi, jadi paling cocok. Hasil bisa sedikit berubah tiap dijalankan karena ada unsur acak.</p>';
+};
+$('csv').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const v=[];String(r.result).split(/\r?\n/).forEach(l=>{const c=l.split(/[,;\t]/).map(x=>x.trim()).filter(x=>x!==''&&isFinite(+x));if(c.length)v.push(+c[c.length-1])});
+    if(v.length<10){$('dnote').textContent='File terbaca '+v.length+' angka. Butuh minimal 10 angka.';return}
+    $('data').value=v.join(', ');reset();
+    $('dnote').textContent='Terbaca '+v.length+' angka dari '+f.name+'. Periksa angkanya, atur total populasi, lalu klik Mulai.'};
+  r.readAsText(f);
+};
+const SECS=['data','penyakit','hasil','langkah','eksperimen','panduan'];
+let inPage=false,entering=false;
+function spy(){
+  if(!inPage)return;let cur=SECS[0];
+  SECS.forEach(id=>{const e=$('p-'+id);if(e&&e.getBoundingClientRect&&e.getBoundingClientRect().top<=130)cur=id});
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.go===cur));
+}
+if(window.addEventListener)window.addEventListener('scroll',spy,{passive:true});
+function show(id){
+  if(id==='title'||id==='menu'){
+    document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+id));
+    inPage=false;window.scrollTo(0,0);return;
+  }
+  document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-page'));
+  const el=$('p-'+id);
+  if(el&&el.scrollIntoView){if(inPage)el.scrollIntoView({behavior:'smooth',block:'start'});else{window.scrollTo(0,0);el.scrollIntoView({block:'start'})}}
+  inPage=true;spy();
+  if(id==='hasil'&&best)result();
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+
+function fit(){const st=$('stage');if(!st||!st.style)return;const s=Math.max(innerWidth/1600,innerHeight/900);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+fit();if(window.addEventListener)window.addEventListener('resize',fit);
+(function(){const g=$('dustbox');if(!g||!document.createElement||!g.appendChild)return;
+for(let i=0;i<46;i++){const d=document.createElement('i');d.className='dp';const r=(1+Math.random()*2.6).toFixed(1);d.style.cssText='left:'+Math.round(Math.random()*1600)+'px;top:'+Math.round(300+Math.random()*580)+'px;width:'+r+'px;height:'+r+'px;--d:'+(6+Math.random()*7).toFixed(1)+'s;--s:-'+(Math.random()*9).toFixed(1)+'s';g.appendChild(d)}})();
+function mkClouds(cv,seed,fx,fy,th,gain,band){
+  try{
+  const w=cv.width,h=cv.height,c=cv.getContext('2d'),img=c.createImageData(w,h),d=img.data;
+  const hash=(x,y)=>{let n=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed,1442695041))|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
+  const sm=t=>t*t*(3-2*t);
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi),a=hash(xi,yi),b=hash(xi+1,yi),c2=hash(xi,yi+1),e=hash(xi+1,yi+1);return a+(b-a)*xf+(c2-a)*yf+(a-b-c2+e)*xf*yf};
+  const fbm=(x,y)=>{let v=0,a=.5,f=1;for(let o=0;o<5;o++){v+=a*vn(x*f,y*f);f*=2;a*=.5}return v};
+  for(let y=0;y<h;y++){const bm=band(y/h);if(bm<=0)continue;
+    for(let x=0;x<w;x++){const X=x/w*fx,Y=y/h*fy,n=fbm(X,Y);let al=(n-th)*gain;if(al<=0)continue;if(al>1)al=1;
+      const sh=fbm(X+.03,Y+.045)-n,col=Math.max(175,Math.min(255,240+sh*280)),i=(y*w+x)*4;
+      d[i]=col;d[i+1]=col;d[i+2]=Math.min(255,col+8);d[i+3]=al*bm*255}}
+  c.putImageData(img,0,0)}catch(e){}
+}
+mkClouds($('cvA'),11,7,7,.5,4.5,t=>t<.1?0:t<.2?(t-.1)*10:t<.55?1:t<.75?(.75-t)*5:0);
+mkClouds($('cvB'),29,9,8,.52,4.5,t=>t<.35?0:t<.55?(t-.35)*5:t<.9?1:(1-t)*10);
+const SEGD={acak:'Pasangan orang tua dipilih acak, tanpa melihat fitness.',roulette:'Peluang terpilih P = f / Σf × 100%, dengan fitness f = 1/RMSE.'};
+function setSel(m,quiet){selMode=m;$('sm1').className=m==='acak'?'':'sec';$('sm2').className=m==='roulette'?'':'sec';$('segn').textContent=SEGD[m]+(best&&!quiet?' Tekan Hitung hasil lagi untuk menerapkan.':'');if(!quiet)saveSoon()}
+$('sm1').onclick=()=>setSel('acak');$('sm2').onclick=()=>setSel('roulette');
+const TT=$('s-title');
+TT.onmousemove=e=>{if(entering)return;TT.style.setProperty('--mx',(e.clientX/innerWidth*2-1).toFixed(3));TT.style.setProperty('--my',(e.clientY/innerHeight*2-1).toFixed(3))};
+function enter(){
+  if(entering)return;entering=true;
+  TT.classList.add('open');
+  setTimeout(()=>TT.classList.add('go'),350);
+  setTimeout(()=>TT.classList.add('flash'),1250);
+  setTimeout(()=>{show('menu');const m=$('s-menu');m.classList.add('fadein');TT.classList.remove('open','go','flash');entering=false;setTimeout(()=>m.classList.remove('fadein'),1100)},2100);
+}
+TT.onclick=enter;
+TT.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}};
+$('back').onclick=()=>show('menu');
+$('sbTitle').onclick=()=>show('title');
+document.querySelectorAll('.mod').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+const LBL={data:'Data',penyakit:'Penyakit',hasil:'Hasil',langkah:'Rumus dan Langkah',eksperimen:'Eksperimen',panduan:'Panduan'};
+const TRANS_MS=3500;let transBusy=false,transTm;
+function transTo(id,el){
+  if(transBusy)return;transBusy=true;
+  const T=$('trans'),card=document.querySelector?document.querySelector('.mod[data-module="'+id+'"]'):null,src=card||el;
+  if(src&&src.style){T.style.setProperty('--a',src.style.getPropertyValue('--a')||'#22d3ee');T.style.setProperty('--rgb',src.style.getPropertyValue('--rgb')||'34,211,238')}
+  T.style.setProperty('--dur',TRANS_MS+'ms');
+  $('tName').textContent=LBL[id]||'';
+  const sv=card&&card.querySelector?card.querySelector('.ic svg'):null;$('tIcon').innerHTML=sv?sv.innerHTML:'';
+  T.classList.add('on');
+  const fin=()=>{clearTimeout(transTm);show(id);setTimeout(()=>{T.classList.remove('on');transBusy=false},320)};
+  transTm=setTimeout(fin,TRANS_MS);T.onclick=fin;
+}
+document.querySelectorAll('#s-menu [data-go]').forEach(b=>{if(b.dataset.go!=='menu')b.onclick=()=>transTo(b.dataset.go,b)});
+const THEMES=['dark','ocean','dusk','light'];
+function setTheme(t,quiet){if(!THEMES.includes(t))t='dark';document.documentElement.dataset.theme=t;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(!quiet){saveSoon();if(best)result()}}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+const SKEY='gaPenyakit.v1',FIELDS=['data','N','DU','D0','D1','P','PC','PM','NG','TR','SC'];let svT;
+function saveSoon(){clearTimeout(svT);svT=setTimeout(saveState,300)}
+function saveState(){
+  try{
+    const f={dz:sel.value,sel:selMode,theme:document.documentElement.dataset.theme};
+    FIELDS.forEach(id=>f[id]=$(id).value);
+    const st={f};
+    if(best&&hist.length)st.r={best:{b:best.b,g:best.g,e:best.e},hist,gen,logs:logs.map(o=>Object.assign({},o,{pick:[...o.pick]}))};
+    let js=JSON.stringify(st);
+    if(js.length>700000&&st.r){st.r.logs=[];js=JSON.stringify(st)}
+    localStorage.setItem(SKEY,js);
+  }catch(e){}
+}
+function loadState(){try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
+function restore(st){
+  const f=st.f;
+  if(f.dz&&DZ[f.dz])sel.value=f.dz;
+  FIELDS.forEach(id=>{if(f[id]!==undefined&&f[id]!==null)$(id).value=f[id]});
+  if(f.sel==='roulette'||f.sel==='acak')setSel(f.sel,true);
+  sel.onchange(null,true);
+  if(st.r&&st.r.best&&st.r.hist&&ctx()){
+    best=st.r.best;hist=st.r.hist;gen=st.r.gen||hist.length+1;
+    logs=(st.r.logs||[]).map(o=>Object.assign({},o,{pick:new Set(o.pick||[])}));
+    $('hasilIsi').hidden=false;$('hasilKosong').hidden=true;$('stHasil').hidden=false;fillSel();
+  }
+}
+$('D0').value=iso(new Date());
+const _st=loadState();
+if(_st&&_st.f){try{restore(_st)}catch(e){sel.onchange()}}else{sel.onchange()}
+setTheme((_st&&_st.f&&_st.f.theme)||'dark',true);
+FIELDS.concat(['dz']).forEach(id=>{const e=$(id);if(e&&e.addEventListener){e.addEventListener('input',saveSoon);e.addEventListener('change',saveSoon)}});
+</script>
+</body>
+</html>
